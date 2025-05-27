@@ -1,0 +1,35 @@
+<template>
+  <div>
+    <h2>Login</h2>
+    <input v-model="user.email" placeholder="Email" />
+    <input v-model="user.password" type="password" placeholder="Password" />
+    <button @click="handleLogin">Login</button>
+    <button @click="router.push('/auth/signup')">Sign Up</button>
+    <p v-if="errorMessage" style="color:red;">{{ errorMessage }}</p>
+  </div>
+</template>
+
+<script setup>
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const router = useRouter()
+const auth = useAuthStore()
+
+const user = reactive({
+  email: '',
+  password: ''
+})
+const errorMessage = ref('')
+
+const handleLogin = async () => {
+  try {
+    errorMessage.value = ''
+    await auth.logIn(user)
+    router.push('/')
+  } catch (err) {
+    errorMessage.value = err
+  }
+}
+</script>
