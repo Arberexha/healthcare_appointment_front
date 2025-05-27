@@ -1,17 +1,3 @@
-<template>
-  <div class="login-container">
-    <div class="form-box">
-      <h2>Login</h2>
-      <input v-model="user.email" placeholder="Email" />
-      <input v-model="user.password" type="password" placeholder="Password" />
-      <button class="login-btn" @click="handleLogin">Login</button>
-      <p class="divider">or</p>
-      <button class="signup-btn" @click="router.push('/auth/signup')">Create an Account</button>
-      <p v-if="errorMessage" class="error-msg">{{ errorMessage }}</p>
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -37,82 +23,30 @@ const handleLogin = async () => {
 }
 </script>
 
-<style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+<template>
+  <div class="container d-flex justify-content-center align-items-center min-vh-100 bg-light">
+    <div class="card shadow-lg p-4 w-100" style="max-width: 450px;">
+      <h3 class="text-center text-success mb-4">Login to Your Account</h3>
 
-.login-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  background-color: #f1fdf3;
-  font-family: 'Inter', sans-serif;
-}
+      <div class="mb-3">
+        <input v-model="user.email" class="form-control" type="email" placeholder="Email" />
+      </div>
 
-.form-box {
-  background: white;
-  padding: 40px;
-  border-radius: 12px;
-  box-shadow: 0 10px 20px rgba(0, 128, 0, 0.1);
-  max-width: 400px;
-  width: 100%;
-  text-align: center;
-}
+      <div class="mb-3">
+        <input v-model="user.password" class="form-control" type="password" placeholder="Password" />
+      </div>
 
-input {
-  display: block;
-  width: 100%;
-  padding: 12px 15px;
-  margin: 10px 0;
-  border: 1px solid #c0eac3;
-  border-radius: 8px;
-  font-size: 1rem;
-}
+      <button @click="handleLogin" class="btn btn-success w-100 fw-semibold mb-3">
+        Login
+      </button>
 
-input:focus {
-  outline: none;
-  border-color: #66bb6a;
-  box-shadow: 0 0 0 2px rgba(102, 187, 106, 0.2);
-}
+      <p class="text-center text-muted">or</p>
 
-.login-btn, .signup-btn {
-  width: 100%;
-  padding: 12px;
-  margin-top: 12px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
+      <button @click="router.push('/auth/signup')" class="btn btn-outline-success w-100 fw-semibold">
+        Create an Account
+      </button>
 
-.login-btn {
-  background-color: #4caf50;
-  color: white;
-}
-
-.signup-btn {
-  background-color: #a5d6a7;
-  color: #1b5e20;
-}
-
-.signup-btn:hover {
-  background-color: #81c784;
-}
-
-.login-btn:hover {
-  background-color: #388e3c;
-}
-
-.error-msg {
-  color: #d32f2f;
-  margin-top: 12px;
-  font-size: 0.9rem;
-}
-
-.divider {
-  margin: 10px 0;
-  color: #888;
-  font-size: 0.9rem;
-}
-</style>
+      <p v-if="errorMessage" class="text-danger text-center mt-3">{{ errorMessage }}</p>
+    </div>
+  </div>
+</template>
