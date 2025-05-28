@@ -3,6 +3,7 @@ import HomeView from '@/views/HomeView.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import SignupView from '@/views/auth/SignupView.vue'
 import { useAuthStore } from '@/stores/auth'
+import ForgotPasswordView from "@/views/auth/ForgotPasswordView.vue";
 
 const routes = [
     {
@@ -20,6 +21,12 @@ const routes = [
         meta: {
             requiresAuth: false,
         }
+    },
+    {
+        path: '/auth/forgot-password',
+        name: 'forgot-password',
+        component: ForgotPasswordView,
+        meta: { requiresAuth: false }
     },
     {
         path: '/',
