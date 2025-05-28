@@ -98,13 +98,6 @@ const handleReset = async () => {
       <p v-if="errorMessage" class="text-danger text-center mt-2">{{ errorMessage }}</p>
       <p v-if="successMessage" class="text-success text-center mt-2">{{ successMessage }}</p>
 
-      <!-- Back Link -->
-      <p class="text-center mt-4 text-muted">
-        Remembered your password?
-        <span @click="router.push('/auth/login')" class="text-success fw-semibold" style="cursor: pointer;">
-          Go to Login
-        </span>
-      </p>
     </div>
   </div>
 </template>

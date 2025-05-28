@@ -14,13 +14,17 @@ const handleLogout = () => {
   router.push('/auth/login')
 }
 
+const handleForgotPassword = () => {
+  router.push('/auth/forgot-password')
+}
+
 const toggleSidebar = inject('toggleSidebar')
 </script>
 
 <template>
   <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4">
     <div class="container-fluid">
-      <!-- ☰ Sidebar toggle only -->
+      <!-- ☰ Sidebar toggle -->
       <button class="btn btn-outline-success me-3" @click="toggleSidebar">☰</button>
 
       <!-- Logo + title -->
@@ -35,6 +39,11 @@ const toggleSidebar = inject('toggleSidebar')
           👤 {{ auth.user?.email || 'User' }}
         </button>
         <ul class="dropdown-menu dropdown-menu-end mt-2" :class="{ show: showDropdown }">
+          <li>
+            <button class="dropdown-item fw-semibold" @click="handleForgotPassword">
+              🔑 Forgot Password?
+            </button>
+          </li>
           <li>
             <button class="dropdown-item text-danger fw-semibold" @click="handleLogout">
               🔓 Log Out
