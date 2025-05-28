@@ -3,6 +3,9 @@ import HomeView from '@/views/HomeView.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import SignupView from '@/views/auth/SignupView.vue'
 import { useAuthStore } from '@/stores/auth'
+import ClinicView from "@/views/clinc/ClinicView.vue";
+import AppointmentView from "@/views/appointment/AppointmentView.vue";
+import ProfileView from "@/views/profile/ProfileView.vue";
 
 const routes = [
     {
@@ -34,6 +37,30 @@ const routes = [
         redirect: '/',
     },
     {
+        path: '/clinic',
+        name: 'clinic',
+        component: ClinicView,
+        meta: {
+            requiresAuth: true,
+        }
+    },
+    {
+        path: '/appointment',
+        name: 'appointment',
+        component: AppointmentView,
+        meta: {
+            requiresAuth: true,
+        }
+    },
+    {
+        path: '/profile',
+        name: 'profile',
+        component: ProfileView,
+        meta: {
+            requiresAuth: true,
+        }
+    },
+    {
         path: '/:notFound(.*)*',
         name: 'not-found',
         component: () => import('@/views/NotFoundView.vue'),
@@ -48,18 +75,18 @@ const router = createRouter({
     routes,
 })
 
-router.beforeEach((to, from) => {
-    const authStore = useAuthStore()
-    if (to.meta.requiresAuth && !authStore.isLoggedIn) {
-        return {
-            name: 'login',
-            query: { redirect: to.fullPath }
-        }
-    } else if (!to.meta.requiresAuth && authStore.isLoggedIn) {
-        return {
-            name: 'home'
-        }
-    }
-})
+// router.beforeEach((to, from) => {
+//     const authStore = useAuthStore()
+//     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
+//         return {
+//             name: 'login',
+//             query: { redirect: to.fullPath }
+//         }
+//     } else if (!to.meta.requiresAuth && authStore.isLoggedIn) {
+//         return {
+//             name: 'home'
+//         }
+//     }
+// })
 
 export default router
