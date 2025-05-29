@@ -9,10 +9,12 @@ const auth = useAuthStore()
 const user = reactive({
   name: '',
   surname: '',
-  username: '',
   email: '',
   password: '',
-  confirmPassword: ''
+  confirmPassword: '',
+  age: null,
+  gender: '',
+  phoneNumber: ''
 })
 
 const errorMessage = ref('')
@@ -34,6 +36,7 @@ const handleSignup = async () => {
 </script>
 
 
+
 <template>
   <div class="container-fluid min-vh-100 d-flex p-0">
     <!-- Left: Signup Form -->
@@ -45,7 +48,8 @@ const handleSignup = async () => {
 
         <h3 class="text-success fw-bold mb-4">Create an Account</h3>
 
-        <div class="row g-2">
+        <!-- Form Inputs -->
+        <div class="row g-2 mb-3">
           <div class="col-md-6">
             <input v-model="user.name" class="form-control rounded-pill" placeholder="First Name" />
           </div>
@@ -54,14 +58,32 @@ const handleSignup = async () => {
           </div>
         </div>
 
-        <div class="my-3">
-          <input v-model="user.username" class="form-control rounded-pill" placeholder="Username" />
+        <!-- Age & Gender -->
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <input v-model="user.age" class="form-control rounded-pill" type="number" placeholder="Age" />
+          </div>
+          <div class="col-md-6">
+            <select v-model="user.gender" class="form-control rounded-pill">
+              <option disabled value="">Select Gender</option>
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+              <option value="O">Other</option>
+            </select>
+          </div>
         </div>
 
+        <!-- Phone Number -->
+        <div class="mb-3">
+          <input v-model="user.phoneNumber" class="form-control rounded-pill" type="text" placeholder="Phone Number" />
+        </div>
+
+        <!-- Email -->
         <div class="mb-3">
           <input v-model="user.email" class="form-control rounded-pill" type="email" placeholder="Email" />
         </div>
 
+        <!-- Passwords -->
         <div class="mb-3">
           <input v-model="user.password" class="form-control rounded-pill" type="password" placeholder="Password" />
         </div>
@@ -69,6 +91,7 @@ const handleSignup = async () => {
         <div class="mb-3">
           <input v-model="user.confirmPassword" class="form-control rounded-pill" type="password" placeholder="Confirm Password" />
         </div>
+
 
         <button class="btn btn-success w-100 fw-semibold rounded-pill" @click="handleSignup">Register</button>
 
@@ -98,6 +121,7 @@ const handleSignup = async () => {
     </div>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

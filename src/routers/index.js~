@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+<<<<<<< HEAD
 
 import HomeView from '@/views/HomeView.vue'
 import ClinicView from "@/views/clinc/ClinicView.vue"
@@ -14,11 +15,26 @@ import specialtyRoute from './specialityRoute' // ✅ import specialty routes
 import { useAuthStore } from '@/stores/auth'
 
 const routes = [
+=======
+import HomeView from '@/views/HomeView.vue'
+import { useAuthStore } from '@/stores/auth'
+
+
+import ClinicView from "@/views/clinc/ClinicView.vue";
+import AppointmentView from "@/views/appointment/AppointmentView.vue";
+import ProfileView from "@/views/profile/ProfileView.vue";
+import authRoute from './authRoute';
+
+
+const routes = [
+  
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
     {
         path: '/',
         name: 'home',
         component: HomeView,
         meta: {
+<<<<<<< HEAD
             requiresAuth: true
         }
     },
@@ -28,13 +44,26 @@ const routes = [
     {
         path: '/home',
         redirect: '/'
+=======
+            requiresAuth: true,
+        }
+    },
+    ...authRoute,
+    {
+        path: '/home',
+        redirect: '/',
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
     },
     {
         path: '/clinic',
         name: 'clinic',
         component: ClinicView,
         meta: {
+<<<<<<< HEAD
             requiresAuth: true
+=======
+            requiresAuth: true,
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
         }
     },
     {
@@ -42,7 +71,11 @@ const routes = [
         name: 'appointment',
         component: AppointmentView,
         meta: {
+<<<<<<< HEAD
             requiresAuth: true
+=======
+            requiresAuth: true,
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
         }
     },
     {
@@ -50,6 +83,7 @@ const routes = [
         name: 'profile',
         component: ProfileView,
         meta: {
+<<<<<<< HEAD
             requiresAuth: true
         }
     },
@@ -60,20 +94,32 @@ const routes = [
         meta: {
             requiresAuth: true,
             requiresAdmin: true
+=======
+            requiresAuth: true,
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
         }
     },
     {
         path: '/:notFound(.*)*',
         name: 'not-found',
+<<<<<<< HEAD
         component: NotFoundView,
         meta: {
             requiresAuth: true
         }
     }
+=======
+        component: () => import('@/views/NotFoundView.vue'),
+        meta: {
+            requiresAuth: true,
+        }
+    },
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
 ]
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
+<<<<<<< HEAD
     routes
 })
 
@@ -81,11 +127,19 @@ const router = createRouter({
 router.beforeEach((to, from) => {
     const authStore = useAuthStore()
 
+=======
+    routes,
+})
+
+router.beforeEach((to, from) => {
+    const authStore = useAuthStore()
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
         return {
             name: 'login',
             query: { redirect: to.fullPath }
         }
+<<<<<<< HEAD
     }
 
     if (to.meta.requiresAdmin) {
@@ -98,6 +152,13 @@ router.beforeEach((to, from) => {
     if (!to.meta.requiresAuth && authStore.isLoggedIn) {
         return { name: 'home' }
     }
+=======
+    } else if (!to.meta.requiresAuth && authStore.isLoggedIn) {
+        return {
+            name: 'home'
+        }
+    }
+>>>>>>> a814eaded73e3f28675eff6bf6469752cd253b3f
 })
 
 export default router
