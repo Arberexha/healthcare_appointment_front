@@ -1,0 +1,8 @@
+import client from '@/helpers/client.js'
+
+export default {
+    createDoctor(data) {
+        return client.post('/doctors', data).then(res => res.data)
+    },
+    
+}
