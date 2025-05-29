@@ -63,18 +63,18 @@ const router = createRouter({
     routes,
 })
 
-// router.beforeEach((to, from) => {
-//     const authStore = useAuthStore()
-//     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
-//         return {
-//             name: 'login',
-//             query: { redirect: to.fullPath }
-//         }
-//     } else if (!to.meta.requiresAuth && authStore.isLoggedIn) {
-//         return {
-//             name: 'home'
-//         }
-//     }
-// })
+router.beforeEach((to, from) => {
+    const authStore = useAuthStore()
+    if (to.meta.requiresAuth && !authStore.isLoggedIn) {
+        return {
+            name: 'login',
+            query: { redirect: to.fullPath }
+        }
+    } else if (!to.meta.requiresAuth && authStore.isLoggedIn) {
+        return {
+            name: 'home'
+        }
+    }
+})
 
 export default router
