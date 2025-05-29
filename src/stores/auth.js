@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import client from '@/helpers/client'
-import {jwtDecode} from 'jwt-decode'
+import { jwtDecode } from 'jwt-decode'
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -10,8 +10,6 @@ export const useAuthStore = defineStore('auth', {
 
     getters: {
         isLoggedIn: (state) => !!state.token,
-
-        // Decode the token to get user info
         loggedInUser: (state) => {
             return state.token ? jwtDecode(state.token) : null
         }
@@ -32,6 +30,11 @@ export const useAuthStore = defineStore('auth', {
         async signUp(data) {
             try {
                 await client.post('/auth/register', data)
+                // 👇 Auto-login after successful signup
+                await this.logIn({
+                    email: data.email,
+                    password: data.password
+                })
             } catch (error) {
                 throw error.response?.data?.message || 'Signup failed'
             }

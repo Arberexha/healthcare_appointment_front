@@ -26,7 +26,7 @@ const handleSignup = async () => {
   try {
     errorMessage.value = ''
     await auth.signUp(user)
-    router.push('/auth/login')
+    router.push('/') // Redirect to home page after signup
   } catch (err) {
     errorMessage.value = err
   }
@@ -38,7 +38,6 @@ const handleSignup = async () => {
     <!-- Left: Signup Form -->
     <div class="col-md-6 d-flex justify-content-center align-items-center bg-light animate__animated animate__fadeInLeft">
       <div class="signup-card shadow p-5 w-100 text-center" style="max-width: 550px;">
-        <!-- Icon -->
         <div class="mb-3">
           <img src="/src/assets/health-icon.svg" alt="Health Icon" style="width: 70px;" />
         </div>
@@ -84,7 +83,7 @@ const handleSignup = async () => {
     </div>
 
     <!-- Right: Visual Side -->
-    <div class="col-md-6 d-flex justify-content-center align-items-center gradient-bg position-relative overflow-hidden">
+    <div class="col-md-6 d-flex justify-content-center align-items-center gradient-bg position-relative overflow-hidden animate__animated animate__fadeInRight">
       <div class="bubble bubble1"></div>
       <div class="bubble bubble2"></div>
       <div class="bubble bubble3"></div>

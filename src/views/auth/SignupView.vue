@@ -26,12 +26,13 @@ const handleSignup = async () => {
   try {
     errorMessage.value = ''
     await auth.signUp(user)
-    router.push('/auth/login')
+    router.push('/')
   } catch (err) {
     errorMessage.value = err
   }
 }
 </script>
+
 
 <template>
   <div class="container-fluid min-vh-100 d-flex p-0">
