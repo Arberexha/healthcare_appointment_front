@@ -1,0 +1,10 @@
+import client from '@/helpers/client.js'
+
+class UserService {
+    async getAllUsers() {
+        const response = await client.get('users')
+        return response.data
+    }
+}
+
+export default new UserService()

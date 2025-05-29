@@ -1,27 +1,54 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const route = useRoute()
+const auth = useAuthStore()
+
+// Check if the logged-in user is admin based on token payload
+const isAdmin = auth.loggedInUser?.role === 'ADMIN'
 </script>
 
 <template>
   <div class="bg-white border-end shadow-sm vh-100 p-3" style="width: 240px;">
     <ul class="nav flex-column mt-2">
+
+      <!-- Admin dashboard -->
+      <li class="nav-item mb-2" v-if="isAdmin">
+        <RouterLink to="/admin" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/admin' }">
+          <i class="bi bi-shield-lock-fill text-success me-2"></i> Admin Dashboard
+        </RouterLink>
+      </li>
+
+      <!-- Home -->
       <li class="nav-item mb-2">
-        <RouterLink to="/" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded" :class="{ 'active-link': $route.path === '/' }">
+        <RouterLink to="/" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/' }">
           <i class="bi bi-house-door-fill text-success me-2"></i> Home
         </RouterLink>
       </li>
+
+      <!-- Appointments -->
       <li class="nav-item mb-2">
-        <RouterLink to="/appointment" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded" :class="{ 'active-link': $route.path === '/appointment' }">
+        <RouterLink to="/appointment" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/appointment' }">
           <i class="bi bi-calendar-check-fill text-success me-2"></i> Appointments
         </RouterLink>
       </li>
+
+      <!-- Clinics -->
       <li class="nav-item mb-2">
-        <RouterLink to="/clinic" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded" :class="{ 'active-link': $route.path === '/clinic' }">
+        <RouterLink to="/clinic" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/clinic' }">
           <i class="bi bi-building text-success me-2"></i> Clinics
         </RouterLink>
       </li>
+
+      <!-- Profile -->
       <li class="nav-item mb-2">
-        <RouterLink to="/profile" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded" :class="{ 'active-link': $route.path === '/profile' }">
+        <RouterLink to="/profile" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/profile' }">
           <i class="bi bi-person-circle text-success me-2"></i> Profile
         </RouterLink>
       </li>
