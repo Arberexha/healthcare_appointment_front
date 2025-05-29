@@ -1,38 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
-import LoginView from '@/views/auth/LoginView.vue'
-import SignupView from '@/views/auth/SignupView.vue'
 import { useAuthStore } from '@/stores/auth'
-import ForgotPasswordView from "@/views/auth/ForgotPasswordView.vue";
+
 
 import ClinicView from "@/views/clinc/ClinicView.vue";
 import AppointmentView from "@/views/appointment/AppointmentView.vue";
 import ProfileView from "@/views/profile/ProfileView.vue";
+import authRoute from './authRoute';
 
 
 const routes = [
-    {
-        path: '/auth/login',
-        name: 'login',
-        component: LoginView,
-        meta: {
-            requiresAuth: false,
-        }
-    },
-    {
-        path: '/auth/signup',
-        name: 'signup',
-        component: SignupView,
-        meta: {
-            requiresAuth: false,
-        }
-    },
-    {
-        path: '/auth/forgot-password',
-        name: 'forgot-password',
-        component: ForgotPasswordView,
-        meta: { requiresAuth: false }
-    },
+  
     {
         path: '/',
         name: 'home',
@@ -41,6 +19,7 @@ const routes = [
             requiresAuth: true,
         }
     },
+    ...authRoute,
     {
         path: '/home',
         redirect: '/',

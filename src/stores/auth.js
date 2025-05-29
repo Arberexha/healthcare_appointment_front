@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import client from '@/helpers/client'
+import {jwtDecode} from 'jwt-decode'
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -9,6 +10,11 @@ export const useAuthStore = defineStore('auth', {
 
     getters: {
         isLoggedIn: (state) => !!state.token,
+
+        // Decode the token to get user info
+        loggedInUser: (state) => {
+            return state.token ? jwtDecode(state.token) : null
+        }
     },
 
     actions: {

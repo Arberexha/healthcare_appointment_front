@@ -9,6 +9,7 @@ const auth = useAuthStore()
 const showDropdown = ref(false)
 const toggleDropdown = () => (showDropdown.value = !showDropdown.value)
 
+
 const handleLogout = () => {
   auth.logOut()
   router.push('/auth/login')
@@ -34,11 +35,15 @@ const toggleSidebar = inject('toggleSidebar')
       </router-link>
 
       <!-- Account dropdown -->
-      <div class="dropdown ms-auto">
+      <div class="dropdown ms-auto position-relative">
         <button class="btn btn-outline-success dropdown-toggle fw-semibold" type="button" @click="toggleDropdown">
-          👤 {{ auth.user?.email || 'User' }}
+          👤 {{ auth.loggedInUser?.name || 'User' }}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end mt-2" :class="{ show: showDropdown }">
+        <ul
+          class="dropdown-menu dropdown-menu-end mt-2"
+          :class="{ show: showDropdown }"
+          style="position: absolute; right: 0; top: 100%; z-index: 1050;"
+        >
           <li>
             <button class="dropdown-item fw-semibold" @click="handleForgotPassword">
               🔑 Forgot Password?
