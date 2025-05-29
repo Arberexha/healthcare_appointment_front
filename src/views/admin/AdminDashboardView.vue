@@ -1,9 +1,13 @@
 <script setup>
 import { onMounted, ref, provide } from 'vue'
+import { useRouter } from 'vue-router'
 import Navbar from '@/components/ui/Navbar.vue'
 import Sidebar from '@/components/ui/Sidebar.vue'
 import ClinicService from '@/services/clinicService.js'
 import UserService from '@/services/userService.js'
+import DoctorService from '@/services/doctorService.js'
+
+const router = useRouter()
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -14,6 +18,7 @@ provide('toggleSidebar', toggleSidebar)
 const animatedClass = ref('opacity-0')
 const clinicCount = ref(0)
 const userCount = ref(0)
+const doctorCount = ref(0)
 
 const fetchClinicCount = async () => {
   try {
@@ -33,8 +38,17 @@ const fetchUserCount = async () => {
   }
 }
 
+const fetchDoctorCount = async () => {
+  try {
+    const doctors = await DoctorService.getAllDoctors()
+    doctorCount.value = doctors.length
+  } catch (error) {
+    console.error('Failed to fetch doctors:', error)
+  }
+}
+
 onMounted(async () => {
-  await Promise.all([fetchClinicCount(), fetchUserCount()])
+  await Promise.all([fetchClinicCount(), fetchUserCount(), fetchDoctorCount()])
   setTimeout(() => {
     animatedClass.value = 'animate__animated animate__fadeInUp'
   }, 100)
@@ -52,8 +66,8 @@ const stats = ref([
   {
     title: 'Appointments Today',
     value: 32,
-    icon: 'bi bi-calendar-check-fill',
-    color: 'success'
+    icon: 'bi bi-calendar-heart',
+    color: 'purple'
   },
   {
     title: 'Registered Clinics',
@@ -61,15 +75,26 @@ const stats = ref([
       return clinicCount.value
     },
     icon: 'bi bi-building',
-    color: 'info'
+    color: 'warning'
   },
   {
-    title: 'Pending Approvals',
-    value: 3,
-    icon: 'bi bi-hourglass-split',
-    color: 'warning'
+    title: 'Doctors',
+    get value() {
+      return doctorCount.value
+    },
+    icon: 'bi bi-person-hearts',
+    color: 'danger'
   }
+
 ])
+
+const handleCardClick = (stat) => {
+  if (stat.title === 'Registered Clinics') {
+    router.push({ name: 'clinic-list-admin' })
+  } else if (stat.title === 'Doctors') {
+    router.push({ name: 'doctor-list-admin' })
+  }
+}
 </script>
 
 <template>
@@ -87,8 +112,8 @@ const stats = ref([
             >
               <div
                   class="card dashboard-card h-100 shadow border-0"
-                  @click="stat.title === 'Registered Clinics' && $router.push({ name: 'clinic-list-admin' })"
-                  :class="stat.title === 'Registered Clinics' ? 'clickable' : ''"
+                  @click="handleCardClick(stat)"
+                  :class="stat.title === 'Registered Clinics' || stat.title === 'Doctors' ? 'clickable' : ''"
               >
                 <div class="card-body d-flex align-items-center">
                   <i :class="`${stat.icon} text-${stat.color} fs-1 me-3`"></i>
@@ -121,7 +146,7 @@ const stats = ref([
                   @click="$router.push({ name: 'create-specialty' })"
               >
                 <div class="card-body d-flex flex-column align-items-center justify-content-center">
-                  <i class="bi bi-layers text-info fs-1 mb-2"></i>
+                  <i class="bi bi-layers text-teal fs-1 mb-2"></i>
                   <h5 class="card-title fw-bold mb-2">Add Specialty</h5>
                   <p class="card-text text-muted">Define a new medical specialty</p>
                 </div>
@@ -141,8 +166,6 @@ const stats = ref([
                 </div>
               </div>
             </div>
-
-
 
           </div>
         </div>
@@ -179,4 +202,12 @@ const stats = ref([
 i {
   opacity: 0.9;
 }
+.text-purple {
+  color: #6f42c1 !important;
+}
+
+.text-teal {
+  color: #20c997 !important;
+}
+
 </style>
