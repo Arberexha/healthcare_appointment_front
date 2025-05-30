@@ -13,6 +13,7 @@ import specialtyRoute from './specialityRoute'
 import doctorRoute from './doctorRoute' // ✅ import doctor route
 
 import { useAuthStore } from '@/stores/auth'
+import AccessDenied from "@/views/Access-denied.vue";
 
 const routes = [
     {
@@ -61,7 +62,15 @@ const routes = [
         component: AdminDashboardView,
         meta: {
             requiresAuth: true,
-            requiresAdmin: true
+            roles: ['ADMIN']
+        }
+    },
+    {
+        path: '/access-denied',
+        name: 'access-denied',
+        component: AccessDenied,
+        meta: {
+            requiresAuth: true
         }
     },
     {
@@ -82,7 +91,16 @@ const router = createRouter({
 // Global route guard
 router.beforeEach((to, from) => {
     const authStore = useAuthStore()
+    const user = authStore.loggedInUser
 
+    // Nëse rrota ka role të caktuara dhe përdoruesi nuk i ka ato role
+    if (to.meta.roles && (!user || !to.meta.roles.includes(user.role))) {
+        return {
+            name: 'access-denied'
+        }
+    }
+
+    // Nëse rrota kërkon autentikim dhe përdoruesi nuk është i kyçur
     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
         return {
             name: 'login',
@@ -90,15 +108,11 @@ router.beforeEach((to, from) => {
         }
     }
 
-    if (to.meta.requiresAdmin) {
-        const user = authStore.loggedInUser
-        if (!user || user.role !== 'ADMIN') {
-            return { name: 'home' }
-        }
-    }
-
+    // Nëse nuk kërkon autentikim por përdoruesi është i kyçur, ktheje në home
     if (!to.meta.requiresAuth && authStore.isLoggedIn) {
-        return { name: 'home' }
+        return {
+            name: 'home'
+        }
     }
 })
 
