@@ -2,7 +2,7 @@
 import Navbar from '@/components/ui/Navbar.vue'
 import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide, onMounted } from 'vue'
-import ClinicService from '@/services/clinicService.js' // Make sure this exists and works
+import ClinicService from '@/services/clinicService.js'
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -35,52 +35,117 @@ onMounted(fetchClinics)
     <Navbar />
     <div class="d-flex flex-grow-1">
       <Sidebar v-if="showSidebar" />
-      <main class="flex-grow-1 p-4">
-        <h1 class="text-success mb-4">Registered Clinics</h1>
+      <main class="flex-grow-1 p-5">
+        <h1 class="title">🏥 Registered Clinics</h1>
 
         <div v-if="error" class="alert alert-danger">{{ error }}</div>
 
-        <div v-if="isLoading" class="text-center my-5">
+        <div v-if="isLoading" class="loading-state">
           <div class="spinner-border text-success" role="status"></div>
-          <p class="mt-2">Loading clinics...</p>
+          <p>Loading clinics...</p>
         </div>
 
-        <div v-if="!isLoading && clinics.length === 0" class="text-center text-muted my-5">
+        <div v-if="!isLoading && clinics.length === 0" class="empty-state">
           No clinics found.
         </div>
 
-        <div class="row g-4">
+        <div class="clinic-grid">
           <div
               v-for="clinic in clinics"
               :key="clinic.id"
-              class="col-md-6 col-lg-4"
+              class="clinic-card animate__animated animate__bounceIn"
           >
-            <div class="card shadow-sm h-100 clinic-card">
-              <div class="card-body">
-                <h5 class="card-title text-success">{{ clinic.name }}</h5>
-                <p class="card-text">
-                  <i class="bi bi-geo-alt-fill me-2"></i> {{ clinic.address || 'No address' }}
-                </p>
-                <p class="card-text">
-                  <i class="bi bi-telephone-fill me-2"></i> {{ clinic.phoneNumber || 'No phone number' }}
-                </p>
-              </div>
+            <div class="icon-wrapper">
+              <i class="bi bi-hospital-fill"></i>
             </div>
+            <h3 class="clinic-name">{{ clinic.name }}</h3>
+            <p class="clinic-info"><i class="bi bi-geo-alt-fill"></i> {{ clinic.address || 'No address' }}</p>
+            <p class="clinic-info"><i class="bi bi-telephone-fill"></i> {{ clinic.phoneNumber || 'No phone number' }}</p>
           </div>
         </div>
-
       </main>
     </div>
   </div>
 </template>
 
 <style scoped>
-.clinic-card {
-  border-radius: 1rem;
-  transition: box-shadow 0.3s ease;
-  cursor: default;
+@import 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css';
+@import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';
+
+.title {
+  text-align: center;
+  color: #196f3d;
+  font-weight: 800;
+  font-size: 2.8rem;
+  margin-bottom: 3rem;
+  text-shadow: 1px 1px 2px #b0d395;
 }
+
+.loading-state, .empty-state {
+  text-align: center;
+  color: #555;
+  font-size: 1.2rem;
+  margin-top: 3rem;
+}
+
+.clinic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+  padding: 0 2rem;
+}
+
+.clinic-card {
+  background: linear-gradient(135deg, #e0f7da, #a4d18e);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  box-shadow: 0 8px 18px rgba(25, 111, 61, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 .clinic-card:hover {
-  box-shadow: 0 12px 24px rgba(25, 135, 84, 0.25);
+  transform: scale(1.05);
+  box-shadow: 0 16px 32px rgba(25, 111, 61, 0.6);
+}
+
+.icon-wrapper {
+  background-color: #196f3d;
+  border-radius: 50%;
+  padding: 1.3rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 10px rgba(25, 111, 61, 0.3);
+}
+
+.icon-wrapper i {
+  color: #f0f9f1;
+  font-size: 2.8rem;
+}
+
+.clinic-name {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #145a2b;
+  margin-bottom: 1rem;
+  text-shadow: 1px 1px 3px #b5d497;
+}
+
+.clinic-info {
+  font-size: 1rem;
+  color: #2f4f22;
+  margin: 0.4rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clinic-info i {
+  margin-right: 0.6rem;
+  color: #145a2b;
+  font-size: 1.2rem;
 }
 </style>
