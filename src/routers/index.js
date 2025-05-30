@@ -26,7 +26,7 @@ const routes = [
     ...authRoute,
     ...clinicRoute,
     ...specialtyRoute,
-    ...doctorRoute, // ✅ include doctor route
+    ...doctorRoute,
     {
         path: '/home',
         redirect: '/'
