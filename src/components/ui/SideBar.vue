@@ -5,8 +5,8 @@ import { useAuthStore } from '@/stores/auth'
 const route = useRoute()
 const auth = useAuthStore()
 
-// Check if the logged-in user is admin based on token payload
 const isAdmin = auth.loggedInUser?.role === 'ADMIN'
+const isDoctor = auth.loggedInUser?.role === 'DOCTOR'
 </script>
 
 <template>
@@ -18,6 +18,14 @@ const isAdmin = auth.loggedInUser?.role === 'ADMIN'
         <RouterLink to="/admin" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
                     :class="{ 'active-link': route.path === '/admin' }">
           <i class="bi bi-shield-lock-fill text-success me-2"></i> Admin Dashboard
+        </RouterLink>
+      </li>
+
+      <!-- Doctor dashboard -->
+      <li class="nav-item mb-2" v-if="isDoctor || isAdmin">
+        <RouterLink to="/doctor-dashboard" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/doctor-dashboard' }">
+          <i class="bi bi-heart-pulse-fill text-success me-2"></i> Doctor Dashboard
         </RouterLink>
       </li>
 
