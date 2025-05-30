@@ -1,53 +1,26 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import axios from '@/helpers/client'
+import Navbar from '@/components/ui/Navbar.vue'
+import Sidebar from '@/components/ui/Sidebar.vue'
+import { ref, provide } from 'vue'
 
-const appointments = ref([])
-const loading = ref(true)
-const error = ref('')
+const showSidebar = ref(false)
+const toggleSidebar = () => {
+  showSidebar.value = !showSidebar.value
+}
 
-onMounted(async () => {
-  try {
-    const res = await axios.get('/appointments') // Make sure this endpoint exists in your backend
-    appointments.value = res.data
-  } catch (err) {
-    error.value = 'Failed to load appointments'
-  } finally {
-    loading.value = false
-  }
-})
+provide('toggleSidebar', toggleSidebar)
 </script>
 
 <template>
-  <div class="container mt-5">
-    <h2 class="mb-4 text-success fw-bold">Your Appointments</h2>
-
-    <div v-if="loading" class="text-muted">Loading appointments...</div>
-    <div v-else-if="error" class="text-danger">{{ error }}</div>
-    <div v-else-if="appointments.length === 0" class="text-muted">No appointments found.</div>
-
-    <div v-else class="row row-cols-1 row-cols-md-2 g-4">
-      <div v-for="appointment in appointments" :key="appointment.id" class="col">
-        <div class="card shadow-sm h-100 border-0 rounded-4">
-          <div class="card-body">
-            <h5 class="card-title text-success fw-bold">{{ appointment.clinicName }}</h5>
-            <p class="card-text">
-              <strong>Doctor:</strong> {{ appointment.doctorName }}<br />
-              <strong>Date:</strong> {{ appointment.date }}<br />
-              <strong>Time:</strong> {{ appointment.time }}
-            </p>
-          </div>
-        </div>
+  <div class="d-flex flex-column min-vh-100 bg-light">
+    <Navbar />
+    <div class="d-flex flex-grow-1">
+      <Sidebar v-if="showSidebar" />
+      <div class="flex-grow-1 p-4">
+        <h1 class="text-success">Appointments View</h1>
       </div>
     </div>
   </div>
 </template>
 
-<style scoped>
-.card {
-  transition: transform 0.2s ease;
-}
-.card:hover {
-  transform: translateY(-4px);
-}
-</style>
+<style scoped></style>
