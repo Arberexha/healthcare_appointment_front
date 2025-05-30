@@ -3,7 +3,7 @@ import Navbar from '@/components/ui/Navbar.vue'
 import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide } from 'vue'
 
-const showSidebar = ref(false)
+const showSidebar = ref(true)
 const toggleSidebar = () => {
   showSidebar.value = !showSidebar.value
 }

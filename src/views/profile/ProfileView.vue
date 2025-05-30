@@ -5,7 +5,7 @@ import { ref, provide, onMounted } from 'vue'
 import axios from '@/helpers/client.js'
 import { useAuthStore } from '@/stores/auth'
 
-const showSidebar = ref(false)
+const showSidebar = ref(true)
 const toggleSidebar = () => {
   showSidebar.value = !showSidebar.value
 }
