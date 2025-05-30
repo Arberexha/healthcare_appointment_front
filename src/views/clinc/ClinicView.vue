@@ -2,6 +2,7 @@
 import Navbar from '@/components/ui/Navbar.vue'
 import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import ClinicService from '@/services/clinicService.js'
 
 const showSidebar = ref(true)
@@ -13,6 +14,8 @@ provide('toggleSidebar', toggleSidebar)
 const clinics = ref([])
 const isLoading = ref(false)
 const error = ref('')
+
+const router = useRouter()
 
 const fetchClinics = async () => {
   isLoading.value = true
@@ -27,6 +30,10 @@ const fetchClinics = async () => {
   }
 }
 
+const viewDoctors = (clinicId) => {
+  router.push({ name: 'clinic-doctors', params: { id: clinicId } })
+}
+
 onMounted(fetchClinics)
 </script>
 
@@ -36,7 +43,7 @@ onMounted(fetchClinics)
     <div class="d-flex flex-grow-1">
       <Sidebar v-if="showSidebar" />
       <main class="flex-grow-1 p-5">
-        <h1 class="title">🏥 Registered Clinics</h1>
+        <h1 class="title">🌿 Registered Clinics</h1>
 
         <div v-if="error" class="alert alert-danger">{{ error }}</div>
 
@@ -61,6 +68,10 @@ onMounted(fetchClinics)
             <h3 class="clinic-name">{{ clinic.name }}</h3>
             <p class="clinic-info"><i class="bi bi-geo-alt-fill"></i> {{ clinic.address || 'No address' }}</p>
             <p class="clinic-info"><i class="bi bi-telephone-fill"></i> {{ clinic.phoneNumber || 'No phone number' }}</p>
+            <button @click="$router.push({ name: 'clinic-doctors', params: { id: clinic.id } })" class="btn btn-outline-success mt-3">
+              View Doctors
+            </button>
+
           </div>
         </div>
       </main>
@@ -74,16 +85,16 @@ onMounted(fetchClinics)
 
 .title {
   text-align: center;
-  color: #196f3d;
+  color: #1b4d3e;
   font-weight: 700;
-  font-size: 2.6rem;
-  margin-bottom: 2.5rem;
-  letter-spacing: 0.05em;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  letter-spacing: 0.04em;
 }
 
 .loading-state, .empty-state {
   text-align: center;
-  color: #666;
+  color: #5a6d58;
   font-size: 1.1rem;
   margin-top: 3rem;
 }
@@ -96,63 +107,77 @@ onMounted(fetchClinics)
 }
 
 .clinic-card {
-  background: #fff;
-  border-radius: 1.25rem;
-  padding: 2rem 2.5rem;
-  box-shadow: 0 8px 18px rgba(25, 111, 61, 0.1);
-  border: 1.5px solid #cbe5b4;
-  cursor: default;
+  background: #f4fdf6;
+  border-radius: 1.5rem;
+  padding: 2rem;
+  box-shadow: 0 8px 18px rgba(27, 77, 62, 0.08);
+  border: 1px solid #d4f1df;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: all 0.3s ease;
 }
 
 .clinic-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 18px 36px rgba(25, 111, 61, 0.2);
-  border-color: #a4c265;
+  box-shadow: 0 16px 30px rgba(34, 139, 84, 0.18);
+  border-color: #a3e0be;
 }
 
 .icon-wrapper {
-  background-color: #d7f0c7;
+  background-color: #d9f7e2;
   border-radius: 50%;
-  padding: 1.25rem;
+  padding: 1rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 6px 14px rgba(25, 111, 61, 0.12);
+  box-shadow: 0 6px 14px rgba(27, 77, 62, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
 }
 
 .icon-wrapper i {
-  color: #3e6b22;
-  font-size: 2.5rem;
+  color: #226f4c;
+  font-size: 2.4rem;
 }
 
 .clinic-name {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  color: #2e6a1f;
-  margin-bottom: 1rem;
-  letter-spacing: 0.03em;
+  color: #2f6e4d;
+  margin-bottom: 0.75rem;
 }
 
 .clinic-info {
   font-size: 1rem;
-  color: #4d6c31;
-  margin: 0.5rem 0;
+  color: #486a54;
+  margin: 0.4rem 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .clinic-info i {
-  margin-right: 0.6rem;
-  color: #3e6b22;
+  margin-right: 0.5rem;
+  color: #317b5a;
   font-size: 1.2rem;
+}
+
+.view-doc-btn {
+  margin-top: 1.5rem;
+  background-color: #2f6e4d;
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: 0.6rem 1.5rem;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.view-doc-btn:hover {
+  background-color: #1b4d3e;
 }
 </style>

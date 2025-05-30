@@ -1,4 +1,4 @@
-import axios from '@/helpers/client.js'  // or axios base instance you use
+import axios from '@/helpers/client.js'
 
 const getAllDoctors = async () => {
     const response = await axios.get('/doctors')
@@ -22,11 +22,18 @@ const updateDoctor = async (id, data) => {
 const deleteDoctor = async (id) => {
     await axios.delete(`/doctors/${id}`)
 }
+const getDoctorsByClinicId = async (id) => {
+    const response = await axios.get(`clinics/${id}/doctors`)
+    return response.data
+}
+
 
 export default {
     getAllDoctors,
     deleteDoctor,
     createDoctor,
     getDoctorById,
-    updateDoctor
+    updateDoctor,
+    getDoctorsByClinicId
+
 }
