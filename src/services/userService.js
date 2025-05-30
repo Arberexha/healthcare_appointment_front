@@ -10,6 +10,11 @@ class UserService {
         const response = await client.post('doctors', doctorDto)
         return response.status === 201 ? response.data : null
     }
+
+    getUsersByRoleAndClinic(role, clinicId) {
+        return client.get(`/users?role=${role}&clinicId=${clinicId}`).then(res => res.data)
+    }
+
 }
 
 export default new UserService()

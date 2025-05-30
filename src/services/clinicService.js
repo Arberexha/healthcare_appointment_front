@@ -25,6 +25,7 @@ class ClinicService {
         const response = await client.delete(`clinics/${id}`)
         return response.status === 204
     }
+
 }
 
 export default new ClinicService()
