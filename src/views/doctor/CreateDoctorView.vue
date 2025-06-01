@@ -5,17 +5,16 @@ import DoctorService from '@/services/doctorService.js'
 import ClinicService from '@/services/clinicService.js'
 import SpecialtyService from '@/services/specialityService.js'
 import { useAuthStore } from '@/stores/auth'
+import { useAppToast } from '@/composables/useAppToast'
 
 const isLoading = ref(false)
 const router = useRouter()
-const successMessage = ref('')
-const errorMessage = ref('')
-
 const clinics = ref([])
 const specialties = ref([])
 
 const auth = useAuthStore()
 const isReceptionist = auth.loggedInUser?.role === 'RECEPTIONIST'
+const { showSuccess, showError } = useAppToast()
 
 const formData = reactive({
   fullName: '',
@@ -39,8 +38,9 @@ const fetchData = async () => {
     ])
     clinics.value = clinicRes
     specialties.value = specialtyRes
+    showSuccess('Clinics & specialties loaded ✅')
   } catch (err) {
-    errorMessage.value = 'Failed to load clinics or specialties ❌'
+    showError('Failed to load clinics or specialties ❌')
     console.error(err)
   }
 }
@@ -48,11 +48,8 @@ const fetchData = async () => {
 onMounted(fetchData)
 
 const handleSubmit = async () => {
-  successMessage.value = ''
-  errorMessage.value = ''
-
   if (!formData.fullName || !formData.email || !formData.password || !formData.clinicId || !formData.specialtyId) {
-    errorMessage.value = 'Please fill out all required fields!'
+    showError('Please fill out all required fields ❗')
     return
   }
 
@@ -69,7 +66,7 @@ const handleSubmit = async () => {
 
     const response = await DoctorService.createDoctor(doctorDto)
     if (response) {
-      successMessage.value = 'Doctor registered successfully 🩺✨'
+      showSuccess('Doctor registered successfully 🩺✨')
       setTimeout(() => {
         const target = isReceptionist ? 'receptionist-dashboard' : 'admin-dashboard'
         router.push({ name: target })
@@ -77,7 +74,8 @@ const handleSubmit = async () => {
     }
   } catch (error) {
     console.error(error)
-    errorMessage.value = error.response?.data?.message || 'Something went wrong while registering the doctor ❌'
+    const msg = error.response?.data?.message || 'Something went wrong while registering the doctor ❌'
+    showError(msg)
   } finally {
     isLoading.value = false
   }
@@ -87,8 +85,8 @@ const cancel = () => {
   const target = isReceptionist ? '/receptionist-dashboard' : '/admin'
   router.push(target)
 }
-
 </script>
+
 
 <template>
   <div class="container py-5 animate__animated animate__fadeInUp" style="max-width: 700px;">

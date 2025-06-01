@@ -2,22 +2,19 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import SpecialtyService from '@/services/specialityService.js'
+import { useAppToast } from '@/composables/useAppToast'
 
 const isLoading = ref(false)
 const router = useRouter()
-const successMessage = ref('')
-const errorMessage = ref('')
-
 const formData = reactive({
   name: ''
 })
 
-const handleSubmit = async () => {
-  successMessage.value = ''
-  errorMessage.value = ''
+const { showSuccess, showError } = useAppToast()
 
+const handleSubmit = async () => {
   if (!formData.name.trim()) {
-    errorMessage.value = 'Specialty name is required!'
+    showError('Specialty name is required ❗')
     return
   }
 
@@ -25,27 +22,25 @@ const handleSubmit = async () => {
     isLoading.value = true
     const response = await SpecialtyService.createSpecialty({ name: formData.name.trim() })
     if (response) {
-      successMessage.value = 'Specialty created successfully 🧠✨'
+      showSuccess('Specialty created successfully 🧠✨')
       setTimeout(() => {
-        router.push({ name: 'admin-dashboard' })
+        router.push({ name: 'admin' })
       }, 1200)
     }
   } catch (error) {
     console.error(error)
-    errorMessage.value = 'Something went wrong while creating the specialty ❌'
+    showError('Something went wrong while creating the specialty ❌')
   } finally {
     isLoading.value = false
   }
 }
 </script>
 
+
 <template>
   <div class="container py-5 animate__animated animate__fadeInUp" style="max-width: 600px;">
     <h2 class="text-success mb-4 text-center">🧠 Add New Specialty</h2>
     <form @submit.prevent="handleSubmit" class="card p-4 shadow border-0 rounded-4">
-      <div v-if="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-      <div v-if="successMessage" class="alert alert-success">{{ successMessage }}</div>
-
       <div class="mb-3">
         <label class="form-label">Specialty Name</label>
         <input
@@ -66,6 +61,7 @@ const handleSubmit = async () => {
     </form>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

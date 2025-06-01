@@ -20,6 +20,7 @@ const clinicCount = ref(0)
 const fetchDoctorCount = async () => {
   try {
     const doctors = await DoctorService.getAllDoctors()
+    console.log('Doctors:', doctors)
     doctorCount.value = doctors.length
   } catch (err) {
     console.error('Error loading doctors:', err)

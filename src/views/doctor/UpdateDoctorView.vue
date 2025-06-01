@@ -4,14 +4,13 @@ import { useRouter, useRoute } from 'vue-router'
 import DoctorService from '@/services/doctorService.js'
 import ClinicService from '@/services/clinicService.js'
 import SpecialtyService from '@/services/specialityService.js'
+import { useAppToast } from '@/composables/useAppToast'
 
 const router = useRouter()
 const route = useRoute()
+const { showSuccess, showError } = useAppToast()
 
 const isLoading = ref(false)
-const successMessage = ref('')
-const errorMessage = ref('')
-
 const clinics = ref([])
 const specialties = ref([])
 
@@ -20,8 +19,7 @@ const formData = reactive({
   email: '',
   phoneNumber: '',
   clinicId: '',
-  specialtyId: '',
-  // password is usually omitted on update, but add if needed
+  specialtyId: ''
 })
 
 const fetchData = async () => {
@@ -32,15 +30,15 @@ const fetchData = async () => {
     ])
     clinics.value = clinicRes
     specialties.value = specialtyRes
+    showSuccess('Clinics and specialties loaded ✅')
   } catch (err) {
-    errorMessage.value = 'Failed to load clinics or specialties ❌'
+    showError('Failed to load clinics or specialties ❌')
     console.error(err)
   }
 }
 
 const fetchDoctor = async (id) => {
   isLoading.value = true
-  errorMessage.value = ''
   try {
     const doctor = await DoctorService.getDoctorById(id)
     formData.fullName = doctor.fullName || ''
@@ -48,8 +46,9 @@ const fetchDoctor = async (id) => {
     formData.phoneNumber = doctor.phoneNumber || ''
     formData.clinicId = doctor.clinic?.id || ''
     formData.specialtyId = doctor.specialty?.id || ''
+    showSuccess('Doctor data loaded ✅')
   } catch (err) {
-    errorMessage.value = 'Failed to load doctor data ❌'
+    showError('Failed to load doctor data ❌')
     console.error(err)
   } finally {
     isLoading.value = false
@@ -65,11 +64,8 @@ onMounted(() => {
 })
 
 const handleSubmit = async () => {
-  successMessage.value = ''
-  errorMessage.value = ''
-
   if (!formData.fullName || !formData.email || !formData.clinicId || !formData.specialtyId) {
-    errorMessage.value = 'Please fill out all required fields!'
+    showError('Please fill out all required fields ❗')
     return
   }
 
@@ -80,28 +76,29 @@ const handleSubmit = async () => {
       phoneNumber: formData.phoneNumber.trim() || null,
       clinicId: formData.clinicId,
       specialtyId: formData.specialtyId
-      // exclude email/password or include if your backend supports updating them
     }
+
     await DoctorService.updateDoctor(route.params.id, doctorDto)
-    successMessage.value = 'Doctor updated successfully 🩺✨'
+    showSuccess('Doctor updated successfully 🩺✨')
     setTimeout(() => {
       router.push({ name: 'admin-dashboard' })
     }, 1200)
   } catch (error) {
     console.error(error)
-    errorMessage.value = error.response?.data?.message || 'Something went wrong while updating the doctor ❌'
+    const message = error.response?.data?.message || 'Something went wrong while updating the doctor ❌'
+    showError(message)
   } finally {
     isLoading.value = false
   }
 }
 </script>
 
+
 <template>
   <div class="container py-5 animate__animated animate__fadeInUp" style="max-width: 700px;">
     <h2 class="text-success mb-4 text-center">🩺 Update Doctor</h2>
     <form @submit.prevent="handleSubmit" class="card p-4 shadow border-0 rounded-4" novalidate>
-      <div v-if="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-      <div v-if="successMessage" class="alert alert-success" role="alert">{{ successMessage }}</div>
+
 
       <div class="mb-3">
         <label class="form-label" for="fullName">Full Name <span class="text-danger">*</span></label>

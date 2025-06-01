@@ -2,6 +2,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ClinicService from '@/services/clinicService.js'
+import { useAppToast } from '@/composables/useAppToast'
 
 const route = useRoute()
 const router = useRouter()
@@ -14,6 +15,8 @@ const formData = reactive({
   phoneNumber: ''
 })
 
+const { showSuccess, showError } = useAppToast()
+
 onMounted(async () => {
   try {
     const clinic = await ClinicService.getClinicById(id)
@@ -24,6 +27,7 @@ onMounted(async () => {
     }
   } catch (e) {
     console.error('Failed to load clinic', e)
+    showError('Failed to load clinic data ❌')
   }
 })
 
@@ -31,14 +35,17 @@ const handleSubmit = async () => {
   try {
     isLoading.value = true
     await ClinicService.updateClinic(id, formData)
-    router.push({ name: 'clinic-list-admin' })
+    showSuccess('Clinic updated successfully ✨')
+    router.push({ name: 'clinic' })
   } catch (e) {
     console.error('Failed to update clinic', e)
+    showError('Failed to update clinic ❌')
   } finally {
     isLoading.value = false
   }
 }
 </script>
+
 
 <template>
   <div class="container py-5 animate__animated animate__fadeInUp" style="max-width: 600px;">

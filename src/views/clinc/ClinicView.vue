@@ -4,6 +4,8 @@ import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ClinicService from '@/services/clinicService.js'
+import { useAppToast } from '@/composables/useAppToast'
+import {useAuthStore} from "@/stores/auth.js";
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -14,16 +16,21 @@ provide('toggleSidebar', toggleSidebar)
 const clinics = ref([])
 const isLoading = ref(false)
 const error = ref('')
+const auth = useAuthStore()
+const isAdmin = auth.loggedInUser?.role === 'ADMIN'
 
 const router = useRouter()
+const { showDialog, showSuccess, showError } = useAppToast()
 
 const fetchClinics = async () => {
   isLoading.value = true
   error.value = ''
   try {
     clinics.value = await ClinicService.getAllClinics()
+    showSuccess('Clinics loaded successfully ✅') // 🟢 Sukses pas ngarkimit
   } catch (e) {
     error.value = 'Failed to load clinics. Please try again later.'
+    showError('Failed to load clinics ❌') // 🔴 Error gjatë ngarkimit
     console.error(e)
   } finally {
     isLoading.value = false
@@ -34,8 +41,23 @@ const viewDoctors = (clinicId) => {
   router.push({ name: 'clinic-doctors', params: { id: clinicId } })
 }
 
+const confirmDelete = async (clinicId) => {
+  const result = await showDialog()
+  if (result.isConfirmed) {
+    try {
+      await ClinicService.deleteClinic(clinicId)
+      showSuccess('Clinic deleted successfully 🗑️')
+      fetchClinics()
+    } catch (err) {
+      console.error(err)
+      showError('Failed to delete clinic ❌')
+    }
+  }
+}
+
 onMounted(fetchClinics)
 </script>
+
 
 <template>
   <div class="d-flex flex-column min-vh-100 bg-light">
@@ -66,12 +88,38 @@ onMounted(fetchClinics)
               <i class="bi bi-hospital"></i>
             </div>
             <h3 class="clinic-name">{{ clinic.name }}</h3>
-            <p class="clinic-info"><i class="bi bi-geo-alt-fill"></i> {{ clinic.address || 'No address' }}</p>
-            <p class="clinic-info"><i class="bi bi-telephone-fill"></i> {{ clinic.phoneNumber || 'No phone number' }}</p>
-            <button @click="$router.push({ name: 'clinic-doctors', params: { id: clinic.id } })" class="btn btn-outline-success mt-3">
+            <p class="clinic-info">
+              <i class="bi bi-geo-alt-fill"></i> {{ clinic.address || 'No address' }}
+            </p>
+            <p class="clinic-info">
+              <i class="bi bi-telephone-fill"></i> {{ clinic.phoneNumber || 'No phone number' }}
+            </p>
+
+            <button
+                @click="viewDoctors(clinic.id)"
+                class="btn btn-outline-success mt-3"
+            >
               View Doctors
             </button>
 
+            <!-- Edit & Delete icons -->
+            <div v-if="isAdmin" class="clinic-actions">
+              <router-link
+                  :to="{ name: 'update-clinic', params: { id: clinic.id } }"
+                  class="text-success"
+                  title="Edit"
+              >
+                <i class="bi bi-pencil-square fs-5"></i>
+              </router-link>
+
+              <button
+                  @click="confirmDelete(clinic.id)"
+                  class="btn p-0 border-0 bg-transparent text-danger"
+                  title="Delete"
+              >
+                <i class="bi bi-trash-fill fs-5"></i>
+              </button>
+            </div>
           </div>
         </div>
       </main>
@@ -165,19 +213,20 @@ onMounted(fetchClinics)
   font-size: 1.2rem;
 }
 
-.view-doc-btn {
-  margin-top: 1.5rem;
-  background-color: #2f6e4d;
-  border: none;
-  color: white;
-  font-weight: 600;
-  padding: 0.6rem 1.5rem;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+.clinic-actions {
+  margin-top: 1rem;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
 }
 
-.view-doc-btn:hover {
-  background-color: #1b4d3e;
+.clinic-actions i {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.clinic-actions i:hover {
+  transform: scale(1.2);
 }
 </style>
