@@ -47,13 +47,17 @@ const handleSubmit = async () => {
       const response = await ClinicService.createClinic(clinic)
       if (response) {
         showSuccess('Clinic created successfully 🏥✨')
-        await router.push({ name: 'clinic' })
+        await router.push({ name: 'admin' })  // Redirect to admin dashboard
       }
     } catch (err) {
       console.error(err)
       showError('Something went wrong while creating the clinic ❌')
     }
   })
+}
+
+const handleCancel = () => {
+  router.push({ name: 'admin' })  // Redirect to admin dashboard on cancel
 }
 </script>
 
@@ -108,7 +112,9 @@ const handleSubmit = async () => {
           <button type="submit" class="btn btn-success" :disabled="isLoading">
             {{ isLoading ? 'Creating...' : 'Create Clinic' }}
           </button>
-          <router-link to="/clinics" class="btn btn-outline-secondary ms-2">Cancel</router-link>
+          <button type="button" class="btn btn-outline-secondary ms-2" @click="handleCancel">
+            Cancel
+          </button>
         </div>
       </form>
     </div>

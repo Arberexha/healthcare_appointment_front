@@ -108,7 +108,7 @@ const handleSubmit = async () => {
           <button type="submit" class="btn btn-success" :disabled="isLoading">
             {{ isLoading ? 'Creating...' : 'Create Clinic' }}
           </button>
-          <router-link to="/admin" class="btn btn-outline-secondary ms-2">Cancel</router-link>
+          <router-link to="/clinics" class="btn btn-outline-secondary ms-2">Cancel</router-link>
         </div>
       </form>
     </div>
