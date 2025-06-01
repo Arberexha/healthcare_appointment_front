@@ -25,7 +25,7 @@ const animatedClass = ref('opacity-0')
 const fetchStats = async () => {
   try {
     const [doctors, patients, appointments] = await Promise.all([
-      DoctorService.getDoctorsByClinic(clinicId),
+      DoctorService.getDoctorsByClinicId(clinicId),
       UserService.getUsersByRoleAndClinic('PATIENT', clinicId),
       AppointmentService.getAppointmentsByClinic(clinicId)
     ])
