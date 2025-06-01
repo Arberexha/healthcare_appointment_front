@@ -1,0 +1,23 @@
+import ReceptionistDashboardView from '@/views/receptionist/ReceptionistDashboardView.vue'
+import CreateDoctorView from '@/views/doctor/CreateDoctorView.vue'
+
+export default [
+    {
+        path: '/receptionist-dashboard',
+        name: 'receptionist-dashboard',
+        component: ReceptionistDashboardView,
+        meta: {
+            requiresAuth: true,
+            roles: ['RECEPTIONIST']
+        }
+    },
+    {
+        path: '/receptionist/doctor/create',
+        name: 'create-doctor-receptionist',
+        component: CreateDoctorView,
+        meta: {
+            requiresAuth: true,
+            roles: ['RECEPTIONIST']
+        }
+    }
+]

@@ -28,7 +28,6 @@ const handleLogin = async () => {
     <!-- Left: Login Form -->
     <div class="col-md-6 d-flex justify-content-center align-items-center bg-light animate__animated animate__fadeInUp">
       <div class="login-card shadow p-5 w-100 text-center" style="max-width: 550px;">
-        <!-- Icon on top -->
         <div class="mb-3">
           <img src="/src/assets/health-icon.svg" alt="Health Icon" style="width: 70px;" />
         </div>
@@ -64,7 +63,7 @@ const handleLogin = async () => {
     </div>
 
     <!-- Right: Visual Side -->
-    <div class="col-md-6 d-flex justify-content-center align-items-center gradient-bg position-relative overflow-hidden">
+    <div class="col-md-6 d-flex justify-content-center align-items-center gradient-bg position-relative overflow-hidden animate__animated animate__fadeInRight">
       <div class="bubble bubble1"></div>
       <div class="bubble bubble2"></div>
       <div class="bubble bubble3"></div>
@@ -114,7 +113,6 @@ input:focus {
   position: relative;
 }
 
-/* Animated bubbles */
 .bubble {
   position: absolute;
   border-radius: 50%;
@@ -150,7 +148,7 @@ input:focus {
 
 @keyframes floatBubble {
   0%, 100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0px) scale(1);
   }
   50% {
     transform: translateY(-20px) scale(1.05);

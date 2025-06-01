@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import DoctorService from '@/services/doctorService.js'
 import ClinicService from '@/services/clinicService.js'
 import SpecialtyService from '@/services/specialityService.js'
+import { useAuthStore } from '@/stores/auth'
 
 const isLoading = ref(false)
 const router = useRouter()
@@ -13,6 +14,9 @@ const errorMessage = ref('')
 const clinics = ref([])
 const specialties = ref([])
 
+const auth = useAuthStore()
+const isReceptionist = auth.loggedInUser?.role === 'RECEPTIONIST'
+
 const formData = reactive({
   fullName: '',
   email: '',
@@ -21,6 +25,11 @@ const formData = reactive({
   clinicId: '',
   specialtyId: ''
 })
+
+// Auto-select receptionist's clinic
+if (isReceptionist) {
+  formData.clinicId = auth.loggedInUser?.clinic?.id
+}
 
 const fetchData = async () => {
   try {
@@ -36,9 +45,7 @@ const fetchData = async () => {
   }
 }
 
-onMounted(() => {
-  fetchData()
-})
+onMounted(fetchData)
 
 const handleSubmit = async () => {
   successMessage.value = ''
@@ -59,11 +66,13 @@ const handleSubmit = async () => {
       clinicId: formData.clinicId,
       specialtyId: formData.specialtyId
     }
+
     const response = await DoctorService.createDoctor(doctorDto)
     if (response) {
       successMessage.value = 'Doctor registered successfully 🩺✨'
       setTimeout(() => {
-        router.push({ name: 'admin-dashboard' })
+        const target = isReceptionist ? 'receptionist-dashboard' : 'admin-dashboard'
+        router.push({ name: target })
       }, 1200)
     }
   } catch (error) {
@@ -73,6 +82,12 @@ const handleSubmit = async () => {
     isLoading.value = false
   }
 }
+
+const cancel = () => {
+  const target = isReceptionist ? '/receptionist-dashboard' : '/admin'
+  router.push(target)
+}
+
 </script>
 
 <template>
@@ -83,23 +98,23 @@ const handleSubmit = async () => {
       <div v-if="successMessage" class="alert alert-success" role="alert">{{ successMessage }}</div>
 
       <div class="mb-3">
-        <label class="form-label" for="fullName">Full Name <span class="text-danger">*</span></label>
-        <input id="fullName" type="text" class="form-control" v-model.trim="formData.fullName" required autocomplete="name" />
+        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" v-model.trim="formData.fullName" required />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
-        <input id="email" type="email" class="form-control" v-model.trim="formData.email" required autocomplete="email" />
+        <label class="form-label">Email <span class="text-danger">*</span></label>
+        <input type="email" class="form-control" v-model.trim="formData.email" required />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="password">Password <span class="text-danger">*</span></label>
-        <input id="password" type="password" class="form-control" v-model="formData.password" required autocomplete="new-password" />
+        <label class="form-label">Password <span class="text-danger">*</span></label>
+        <input type="password" class="form-control" v-model="formData.password" required />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="phoneNumber">Phone Number</label>
-        <input id="phoneNumber" type="tel" class="form-control" v-model.trim="formData.phoneNumber" placeholder="+383 44 123 456" autocomplete="tel" />
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-control" v-model.trim="formData.phoneNumber" placeholder="+383 44 123 456" />
       </div>
 
       <div class="mb-3">
@@ -113,8 +128,8 @@ const handleSubmit = async () => {
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="specialty">Specialty <span class="text-danger">*</span></label>
-        <select id="specialty" class="form-select" v-model="formData.specialtyId" required>
+        <label class="form-label">Specialty <span class="text-danger">*</span></label>
+        <select class="form-select" v-model="formData.specialtyId" required>
           <option disabled value="">Select a specialty</option>
           <option v-for="spec in specialties" :key="spec.id" :value="spec.id">
             {{ spec.name }}
@@ -126,11 +141,14 @@ const handleSubmit = async () => {
         <button type="submit" class="btn btn-success" :disabled="isLoading">
           {{ isLoading ? 'Registering...' : 'Register Doctor' }}
         </button>
-        <router-link to="/admin" class="btn btn-outline-secondary ms-2">Cancel</router-link>
+        <button type="button" class="btn btn-outline-secondary ms-2" @click="cancel">
+          Cancel
+        </button>
       </div>
     </form>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

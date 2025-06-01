@@ -10,7 +10,7 @@ const isDoctor = auth.loggedInUser?.role === 'DOCTOR'
 </script>
 
 <template>
-  <div class="bg-white border-end shadow-sm vh-100 p-3" style="width: 240px;">
+  <div class="bg-white border-end shadow-sm vh-100 p-3" style="width: 280px;">
     <ul class="nav flex-column mt-2">
 
       <!-- Admin dashboard -->
@@ -26,6 +26,13 @@ const isDoctor = auth.loggedInUser?.role === 'DOCTOR'
         <RouterLink to="/doctor-dashboard" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
                     :class="{ 'active-link': route.path === '/doctor-dashboard' }">
           <i class="bi bi-heart-pulse-fill text-success me-2"></i> Doctor Dashboard
+        </RouterLink>
+      </li>
+
+      <li class="nav-item mb-2" v-if="auth.loggedInUser?.role === 'RECEPTIONIST'">
+        <RouterLink to="/receptionist-dashboard" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+                    :class="{ 'active-link': route.path === '/receptionist-dashboard' }">
+          <i class="bi bi-person-badge-fill text-success me-2"></i> Receptionist Dashboard
         </RouterLink>
       </li>
 

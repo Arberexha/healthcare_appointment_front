@@ -16,11 +16,24 @@ const handleLogin = async () => {
   try {
     errorMessage.value = ''
     await auth.logIn(user)
-    router.push('/')
+
+    const role = auth.loggedInUser?.role
+
+    if (role === 'ADMIN') {
+      router.push({ name: 'admin' })
+    } else if (role === 'DOCTOR') {
+      router.push({ name: 'doctor-dashboard' })
+    } else if (role === 'RECEPTIONIST') {
+      router.push({ name: 'receptionist-dashboard' })
+    } else {
+      router.push({ name: 'home' })
+    }
+
   } catch (err) {
     errorMessage.value = err
   }
 }
+
 </script>
 
 <template>

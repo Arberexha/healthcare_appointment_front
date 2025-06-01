@@ -10,7 +10,8 @@ import NotFoundView from '@/views/NotFoundView.vue'
 import authRoute from './authRoute'
 import clinicRoute from './clinicRoute'
 import specialtyRoute from './specialityRoute'
-import doctorRoute from './doctorRoute' // ✅ import doctor route
+import doctorRoute from './doctorRoute'
+import receptionistRoute from './receptionistRoute'
 
 import { useAuthStore } from '@/stores/auth'
 import AccessDenied from "@/views/Access-denied.vue";
@@ -28,6 +29,7 @@ const routes = [
     ...clinicRoute,
     ...specialtyRoute,
     ...doctorRoute,
+    ...receptionistRoute,
     {
         path: '/home',
         redirect: '/'

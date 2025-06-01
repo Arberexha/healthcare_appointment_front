@@ -23,10 +23,16 @@ const deleteDoctor = async (id) => {
     await axios.delete(`/doctors/${id}`)
 }
 
+const getDoctorsByClinic = async (clinicId) => {
+    const response = await axios.get(`/doctors?clinicId=${clinicId}`)
+    return response.data
+}
+
 export default {
     getAllDoctors,
     deleteDoctor,
     createDoctor,
     getDoctorById,
-    updateDoctor
+    updateDoctor,
+    getDoctorsByClinic
 }
