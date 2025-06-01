@@ -1,9 +1,10 @@
-import axios from '@/helpers/client.js'  // or axios base instance you use
+import axios from '@/helpers/client.js'  // or your axios instance
 
 const getAllDoctors = async () => {
     const response = await axios.get('/doctors')
-    return response.data  // Ensure your backend returns JSON array here
+    return response.data
 }
+
 const createDoctor = async (data) => {
     const response = await axios.post('/doctors', data)
     return response.data
@@ -24,7 +25,6 @@ const getDoctorsByClinic = async (clinicId) => {
     return response.data
 }
 
-
 const updateDoctor = async (id, data) => {
     const response = await axios.put(`/doctors/${id}`, data)
     return response.data
@@ -34,6 +34,11 @@ const deleteDoctor = async (id) => {
     await axios.delete(`/doctors/${id}`)
 }
 
+const getDoctorByUserId = async (userId) => {
+    const response = await axios.get(`/doctors/user/${userId}`)
+    return response.data
+}
+
 export default {
     getAllDoctors,
     deleteDoctor,
@@ -41,5 +46,6 @@ export default {
     getDoctorById,
     updateDoctor,
     getDoctorsByClinicId,
-    getDoctorsByClinic
+    getDoctorsByClinic,
+    getDoctorByUserId,
 }

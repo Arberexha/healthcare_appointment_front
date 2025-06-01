@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import HomeView from '@/views/HomeView.vue'
 import ClinicView from "@/views/clinc/ClinicView.vue"
-import AppointmentView from "@/views/appointment/AppointmentView.vue"
 import ProfileView from "@/views/profile/ProfileView.vue"
 import AdminDashboardView from "@/views/admin/AdminDashboardView.vue"
 import NotFoundView from '@/views/NotFoundView.vue'
@@ -12,6 +11,7 @@ import clinicRoute from './clinicRoute'
 import specialtyRoute from './specialityRoute'
 import doctorRoute from './doctorRoute'
 import receptionistRoute from './receptionistRoute'
+import appointmentRoute from './appointmentRoute'  // <-- import here
 
 import { useAuthStore } from '@/stores/auth'
 import AccessDenied from "@/views/Access-denied.vue";
@@ -30,6 +30,7 @@ const routes = [
     ...specialtyRoute,
     ...doctorRoute,
     ...receptionistRoute,
+    ...appointmentRoute,
     {
         path: '/home',
         redirect: '/'
@@ -38,14 +39,6 @@ const routes = [
         path: '/clinic',
         name: 'clinic',
         component: ClinicView,
-        meta: {
-            requiresAuth: true
-        }
-    },
-    {
-        path: '/appointment',
-        name: 'appointment',
-        component: AppointmentView,
         meta: {
             requiresAuth: true
         }
@@ -95,14 +88,14 @@ router.beforeEach((to, from) => {
     const authStore = useAuthStore()
     const user = authStore.loggedInUser
 
-    // Nëse rrota ka role të caktuara dhe përdoruesi nuk i ka ato role
+    // If route has roles and user doesn't have role
     if (to.meta.roles && (!user || !to.meta.roles.includes(user.role))) {
         return {
             name: 'access-denied'
         }
     }
 
-    // Nëse rrota kërkon autentikim dhe përdoruesi nuk është i kyçur
+    // If route requires auth and user not logged in
     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
         return {
             name: 'login',
@@ -110,7 +103,7 @@ router.beforeEach((to, from) => {
         }
     }
 
-    // Nëse nuk kërkon autentikim por përdoruesi është i kyçur, ktheje në home
+    // If route does not require auth but user is logged in
     if (!to.meta.requiresAuth && authStore.isLoggedIn) {
         return {
             name: 'home'

@@ -5,24 +5,23 @@ import { useAuthStore } from '@/stores/auth'
 const route = useRoute()
 const auth = useAuthStore()
 
-const isAdmin = auth.loggedInUser?.role === 'ADMIN'
 const isDoctor = auth.loggedInUser?.role === 'DOCTOR'
 </script>
 
 <template>
-  <div class="bg-white border-end shadow-sm vh-100 p-3" style="width: 300px;">
+  <div class="bg-white border-end shadow-sm vh-100 p-3" style="width: 280px;">
     <ul class="nav flex-column mt-2">
 
       <!-- Admin dashboard -->
-      <li class="nav-item mb-2" v-if="isAdmin">
+      <li class="nav-item mb-2" v-if="auth.loggedInUser?.role === 'ADMIN'">
         <RouterLink to="/admin" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
                     :class="{ 'active-link': route.path === '/admin' }">
           <i class="bi bi-shield-lock-fill text-success me-2"></i> Admin Dashboard
         </RouterLink>
       </li>
 
-      <!-- Doctor dashboard -->
-      <li class="nav-item mb-2" v-if="isDoctor || isAdmin">
+      <!-- Doctor dashboard - ONLY for doctors -->
+      <li class="nav-item mb-2" v-if="isDoctor">
         <RouterLink to="/doctor-dashboard" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
                     :class="{ 'active-link': route.path === '/doctor-dashboard' }">
           <i class="bi bi-heart-pulse-fill text-success me-2"></i> Doctor Dashboard

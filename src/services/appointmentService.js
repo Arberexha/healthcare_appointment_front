@@ -32,14 +32,16 @@ class AppointmentService {
     }
 
     async getAppointmentsByDoctor(doctorId) {
-        const response = await client.get(`/appointments?doctorId=${doctorId}`)
+        const response = await client.get(`/appointments/doctors/${doctorId}`)
         return response.data
     }
 
     async getAppointmentsByPatient(patientId) {
-        const response = await client.get(`/appointments?patientId=${patientId}`)
-        return response.data
+        const response = await client.get(`/appointments/patients/${patientId}`); // Use path param here
+        return response.data;
     }
+
+
 }
 
 export default new AppointmentService()

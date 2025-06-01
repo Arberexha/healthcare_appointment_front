@@ -33,6 +33,11 @@ const goBack = () => {
   router.back()
 }
 
+// Pass both doctorId and clinicId to the booking route
+const bookAppointment = (doctorId) => {
+  router.push(`/appointment/book/${doctorId}/${route.params.id}`)
+}
+
 onMounted(fetchDoctors)
 </script>
 
@@ -42,7 +47,6 @@ onMounted(fetchDoctors)
       ← Back
     </button>
 
-    <!-- Show clinic name here -->
     <h2 class="view-title">Doctors for Clinic: {{ clinicName }}</h2>
 
     <div v-if="error" class="alert alert-danger">{{ error }}</div>
@@ -71,6 +75,9 @@ onMounted(fetchDoctors)
           <p><i class="bi bi-telephone-fill"></i> {{ doctor.phoneNumber || 'N/A' }}</p>
           <p><i class="bi bi-heart-pulse-fill"></i> {{ doctor.specialty?.name || 'No specialty' }}</p>
         </div>
+        <button class="btn btn-success mt-3" @click="bookAppointment(doctor.id)">
+          Book Appointment
+        </button>
       </div>
     </div>
   </div>
@@ -165,5 +172,10 @@ onMounted(fetchDoctors)
   color: #2c6f47;
   margin-right: 8px;
   font-size: 1.2rem;
+}
+
+button.btn {
+  border-radius: 0.8rem;
+  font-weight: 600;
 }
 </style>
