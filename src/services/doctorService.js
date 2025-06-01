@@ -20,9 +20,10 @@ const getDoctorsByClinicId = async (id) => {
 }
 
 const getDoctorsByClinic = async (clinicId) => {
-    const response = await axios.get(`/clinics/${clinicId}/doctors`)
+    const response = await axios.get(`/doctors?clinicId=${clinicId}`)
     return response.data
 }
+
 
 const updateDoctor = async (id, data) => {
     const response = await axios.put(`/doctors/${id}`, data)
