@@ -3,6 +3,7 @@ import Navbar from '@/components/ui/Navbar.vue'
 import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide, onMounted } from 'vue'
 import ClinicService from '@/services/clinicService.js'
+import { useRouter } from 'vue-router'
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -13,6 +14,8 @@ provide('toggleSidebar', toggleSidebar)
 const clinics = ref([])
 const isLoading = ref(false)
 const error = ref('')
+
+const router = useRouter()
 
 const fetchClinics = async () => {
   isLoading.value = true
@@ -25,6 +28,11 @@ const fetchClinics = async () => {
   } finally {
     isLoading.value = false
   }
+}
+
+// Navigate to ClinicDoctorsView with clinic id
+const viewDoctors = (clinicId) => {
+  router.push({ name: 'clinic-doctors', params: { id: clinicId } })
 }
 
 onMounted(fetchClinics)
@@ -64,6 +72,9 @@ onMounted(fetchClinics)
               <i class="bi bi-telephone-fill icon"></i>
               {{ clinic.phoneNumber || 'No phone number' }}
             </p>
+            <button class="btn btn-outline-success mt-3" @click="viewDoctors(clinic.id)">
+              View Doctors
+            </button>
           </div>
         </div>
       </main>
@@ -89,6 +100,9 @@ onMounted(fetchClinics)
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: default;
   user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .clinic-card:hover {
   box-shadow: 0 14px 40px rgba(25, 135, 84, 0.3);
@@ -115,5 +129,10 @@ p {
   margin-right: 0.7rem;
   color: #198754;
   font-size: 1.2rem;
+}
+
+.btn {
+  align-self: center;
+  width: 130px;
 }
 </style>

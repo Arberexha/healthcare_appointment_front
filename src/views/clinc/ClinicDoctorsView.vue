@@ -17,7 +17,7 @@ const fetchDoctors = async () => {
   try {
     doctors.value = await DoctorService.getDoctorsByClinicId(route.params.id)
     if (doctors.value.length > 0 && doctors.value[0].clinic) {
-      clinicName.value = doctors.value[0].clinic.name  // grab clinic name from first doctor
+      clinicName.value = doctors.value[0].clinic.name
     } else {
       clinicName.value = 'Unknown Clinic'
     }

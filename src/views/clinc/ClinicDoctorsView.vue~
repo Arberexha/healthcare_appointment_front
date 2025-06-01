@@ -1,70 +1,83 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import DoctorService from '@/services/doctorService.js'
+import Navbar from '@/components/ui/Navbar.vue'
+import Sidebar from '@/components/ui/Sidebar.vue'
+import { ref, provide, onMounted } from 'vue'
+import ClinicService from '@/services/clinicService.js'
+import { useRouter } from 'vue-router'
 
-const route = useRoute()
-const router = useRouter()
+const showSidebar = ref(true)
+const toggleSidebar = () => {
+  showSidebar.value = !showSidebar.value
+}
+provide('toggleSidebar', toggleSidebar)
 
-const doctors = ref([])
+const clinics = ref([])
 const isLoading = ref(false)
 const error = ref('')
 
-const fetchDoctors = async () => {
+const router = useRouter()
+
+const fetchClinics = async () => {
   isLoading.value = true
   error.value = ''
   try {
-    doctors.value = await DoctorService.getDoctorsByClinicId(route.params.id)
+    clinics.value = await ClinicService.getAllClinics()
   } catch (e) {
-    error.value = 'Failed to load doctors for this clinic.'
+    error.value = 'Failed to load clinics. Please try again later.'
     console.error(e)
   } finally {
     isLoading.value = false
   }
 }
 
-const goBack = () => {
-  router.back()
+// Navigate to ClinicDoctorsView with clinic id
+const viewDoctors = (clinicId) => {
+  router.push({ name: 'clinic-doctors', params: { id: clinicId } })
 }
 
-onMounted(fetchDoctors)
+onMounted(fetchClinics)
 </script>
 
 <template>
-  <div class="view-container">
-    <button class="btn btn-outline-success mb-4" @click="goBack">
-      ← Back
-    </button>
+  <div class="d-flex flex-column min-vh-100 bg-light">
+    <Navbar />
+    <div class="d-flex flex-grow-1">
+      <Sidebar v-if="showSidebar" />
+      <main class="flex-grow-1 p-4">
+        <h1 class="text-success mb-5 text-center">🏥 Registered Clinics</h1>
 
-    <h2 class="view-title">Doctors for Clinic #{{ route.params.id }}</h2>
+        <div v-if="error" class="alert alert-danger">{{ error }}</div>
 
-    <div v-if="error" class="alert alert-danger">{{ error }}</div>
-    <div v-if="isLoading" class="text-center my-5">
-      <div class="spinner-border text-success" role="status"></div>
-      <p>Loading doctors...</p>
-    </div>
-    <div v-if="!isLoading && doctors.length === 0" class="text-muted text-center my-5">
-      No doctors found for this clinic.
-    </div>
-
-    <div class="doctor-grid" v-if="doctors.length">
-      <div
-          v-for="doctor in doctors"
-          :key="doctor.id"
-          class="doctor-card"
-      >
-        <div class="doctor-header">
-          <h3>{{ doctor.fullName || 'Unknown Name' }}</h3>
-          <span class="status" :class="{ available: doctor.available, unavailable: !doctor.available }">
-            {{ doctor.available ? 'Available' : 'Unavailable' }}
-          </span>
+        <div v-if="isLoading" class="text-center my-5">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="mt-3">Loading clinics...</p>
         </div>
-        <div class="doctor-details">
-          <p><i class="bi bi-envelope-fill"></i> {{ doctor.email }}</p>
-          <p><i class="bi bi-telephone-fill"></i> {{ doctor.phoneNumber || 'N/A' }}</p>
-          <p><i class="bi bi-heart-pulse-fill"></i> {{ doctor.specialty?.name || 'No specialty' }}</p>
+
+        <div v-if="!isLoading && clinics.length === 0" class="text-center text-muted my-5">
+          No clinics found.
         </div>
-      </div>
+
+        <div class="clinic-grid">
+          <div
+              v-for="clinic in clinics"
+              :key="clinic.id"
+              class="clinic-card animate__animated animate__fadeInUp"
+          >
+            <h3 class="clinic-name">{{ clinic.name }}</h3>
+            <p>
+              <i class="bi bi-geo-alt-fill icon"></i>
+              {{ clinic.address || 'No address provided' }}
+            </p>
+            <p>
+              <i class="bi bi-telephone-fill icon"></i>
+              {{ clinic.phoneNumber || 'No phone number' }}
+            </p>
+            <button class="btn btn-outline-success mt-3" @click="viewDoctors(clinic.id)">
+              View Doctors
+            </button>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 </template>
@@ -73,90 +86,53 @@ onMounted(fetchDoctors)
 @import 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css';
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';
 
-.view-container {
-  max-width: 960px;
-  margin: 2.5rem auto;
-  padding: 2rem;
-  background: #ffffff;
-  border-radius: 1.25rem;
-  box-shadow: 0 6px 15px rgba(33, 97, 58, 0.1);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.view-title {
-  color: #2c6f47;
-  font-weight: 700;
-  font-size: 2.25rem;
-  margin-bottom: 2rem;
-  text-align: center;
-  letter-spacing: 0.02em;
-}
-
-.doctor-grid {
+.clinic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.8rem;
 }
 
-.doctor-card {
-  background: #f9fcf9;
-  border-radius: 1.5rem;
-  padding: 2rem 1.8rem;
-  box-shadow: 0 8px 24px rgba(27, 77, 62, 0.06);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+.clinic-card {
+  background: white;
+  padding: 1.8rem 2rem;
+  border-radius: 1.2rem;
+  box-shadow: 0 6px 18px rgba(25, 135, 84, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: default;
+  user-select: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
-
-.doctor-card:hover {
-  box-shadow: 0 14px 35px rgba(27, 77, 62, 0.15);
-  transform: translateY(-6px);
+.clinic-card:hover {
+  box-shadow: 0 14px 40px rgba(25, 135, 84, 0.3);
+  transform: translateY(-8px) scale(1.03);
 }
 
-.doctor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.doctor-header h3 {
-  color: #2c6f47;
-  font-weight: 700;
+.clinic-name {
   font-size: 1.4rem;
-  margin: 0;
+  color: #198754;
+  margin-bottom: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
-.status {
-  padding: 0.25rem 0.8rem;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: white;
-  user-select: none;
-}
-
-.status.available {
-  background-color: #38a169; /* green */
-}
-
-.status.unavailable {
-  background-color: #e53e3e; /* red */
-}
-
-.doctor-details p {
-  color: #3f5d45;
+p {
   font-size: 1rem;
+  color: #4a4a4a;
   margin: 0.3rem 0;
   display: flex;
   align-items: center;
 }
 
-.doctor-details i {
-  color: #2c6f47;
-  margin-right: 8px;
+.icon {
+  margin-right: 0.7rem;
+  color: #198754;
   font-size: 1.2rem;
+}
+
+.btn {
+  align-self: center;
+  width: 130px;
 }
 </style>
