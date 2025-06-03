@@ -3,6 +3,7 @@ import AppointmentBookView from '@/views/appointment/AppointmentBookView.vue'
 
 import CancelledAppointmentsView from '@/views/appointment/CancelledAppointments.vue'
 import ConfirmedAppointments from "@/views/appointment/ConfirmedAppointments.vue";
+import CompletedAppointments from "@/views/appointment/CompletedAppointments.vue";
 
 export default [
     {
@@ -27,6 +28,12 @@ export default [
         path: '/doctor/cancelled-appointments',
         name: 'cancelled-appointments',
         component: CancelledAppointmentsView,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/doctor/completed-appointments',
+        name: 'completed-appointments',
+        component: CompletedAppointments,
         meta: { requiresAuth: true }
     }
 ]
