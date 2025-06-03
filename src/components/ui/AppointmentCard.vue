@@ -15,6 +15,14 @@ const emit = defineEmits(['update-status'])
 const updateStatus = (newStatus) => {
   emit('update-status', props.appointment.id, newStatus)
 }
+
+const formatLocalDateTime = (dateTimeStr) => {
+  const [datePart, timePart] = dateTimeStr.split('T')
+  const [year, month, day] = datePart.split('-')
+  const [hour, minute] = timePart.split(':')
+  const localDate = new Date(year, month - 1, day, hour, minute)
+  return localDate.toLocaleString()
+}
 </script>
 
 <template>
@@ -37,7 +45,7 @@ const updateStatus = (newStatus) => {
     </div>
 
     <div class="details mb-3">
-      <p class="mb-2"><strong>Date:</strong> {{ new Date(appointment.appointmentDate).toLocaleString() }}</p>
+      <p class="mb-2"><strong>Date:</strong> {{ formatLocalDateTime(appointment.appointmentDate) }}</p>
       <p class="mb-2"><strong>Clinic:</strong> {{ appointment.clinic.name }}</p>
       <p class="mb-0"><strong>Email:</strong> {{ appointment.patient.email }}</p>
     </div>
