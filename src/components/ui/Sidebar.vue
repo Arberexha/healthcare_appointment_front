@@ -59,12 +59,6 @@ const isDoctor = auth.loggedInUser?.role === 'DOCTOR'
           <i class="bi bi-building text-success me-2"></i> Clinics
         </RouterLink>
       </li>
-      <li class="nav-item mb-2" v-if="isAdmin">
-        <RouterLink to="/specialty/list" class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
-                    :class="{ 'active-link': route.path === '/specialty/list' }">
-          <i class="bi bi-list-check text-success me-2"></i> Speciality
-        </RouterLink>
-      </li>
 
       <!-- Profile -->
       <li class="nav-item mb-2">
