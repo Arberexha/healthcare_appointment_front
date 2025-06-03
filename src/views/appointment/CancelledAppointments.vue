@@ -1,7 +1,8 @@
 <script setup>
 import Sidebar from '@/components/ui/Sidebar.vue'
 import Navbar from '@/components/ui/Navbar.vue'
-import { onMounted, ref, provide } from 'vue'
+import AppointmentFilter from '@/components/ui/AppointmentFilter.vue'
+import { onMounted, ref, provide, computed } from 'vue'
 import DoctorService from '@/services/doctorService'
 import AppointmentService from '@/services/appointmentService.js'
 import { useAuthStore } from '@/stores/auth'
@@ -15,16 +16,18 @@ provide('toggleSidebar', toggleSidebar)
 const auth = useAuthStore()
 const router = useRouter()
 
-const cancelledAppointments = ref([])
+const rawAppointments = ref([])
+const filteredAppointments = ref([])
 const isLoading = ref(false)
 const error = ref('')
 
-const fetchCancelledAppointments = async (doctorId) => {
+const fetchAppointments = async (doctorId) => {
   isLoading.value = true
   error.value = ''
   try {
     const all = await AppointmentService.getAppointmentsByDoctor(doctorId)
-    cancelledAppointments.value = all.filter(a => a.status === 'cancelled')
+    rawAppointments.value = all.filter(a => a.status === 'cancelled')
+    filteredAppointments.value = [...rawAppointments.value]
   } catch (err) {
     error.value = 'Failed to load cancelled appointments.'
     console.error(err)
@@ -32,6 +35,28 @@ const fetchCancelledAppointments = async (doctorId) => {
     isLoading.value = false
   }
 }
+
+const clinicOptions = computed(() => {
+  const set = new Set(rawAppointments.value.map(a => a.clinic.name))
+  return Array.from(set)
+})
+
+const onFilterChanged = ({ patientText, startDate }) => {
+  filteredAppointments.value = rawAppointments.value.filter(a => {
+    const fullName = a.patient.fullName || a.patient.user?.fullName || ''
+    const email = a.patient.email || ''
+    const textMatch = (
+        fullName.toLowerCase().includes(patientText.toLowerCase()) ||
+        email.toLowerCase().includes(patientText.toLowerCase())
+    )
+
+    const apptDate = new Date(a.appointmentDate).toISOString().slice(0, 10)
+    const afterStart = !startDate || apptDate >= startDate
+
+    return textMatch && afterStart
+  })
+}
+
 
 const goBack = () => {
   router.push({ name: 'doctor-dashboard' })
@@ -44,7 +69,7 @@ onMounted(async () => {
       error.value = 'Doctor profile not found.'
       return
     }
-    await fetchCancelledAppointments(doctor.id)
+    await fetchAppointments(doctor.id)
   } catch (err) {
     error.value = 'Failed to load doctor data.'
   }
@@ -56,6 +81,7 @@ onMounted(async () => {
 
     <div class="d-flex flex-grow-1">
 
+
       <main class="flex-grow-1 p-5">
         <div class="container">
           <!-- Back Button -->
@@ -65,26 +91,45 @@ onMounted(async () => {
             </button>
           </div>
 
-          <h2 class="mb-5 text-success fw-bold">Cancelled Appointments</h2>
+          <h2 class="mb-4 text-danger fw-bold">Cancelled Appointments</h2>
 
-          <div v-if="error" class="alert alert-danger fs-5">{{ error }}</div>
+          <AppointmentFilter
+              :clinicOptions="clinicOptions"
+              @filter-changed="onFilterChanged"
+          />
 
-          <div v-if="isLoading" class="text-center my-5">
-            <div class="spinner-border text-success" style="width:3rem; height:3rem;" role="status"></div>
-            <p class="mt-3 fs-5">Loading cancelled appointments...</p>
+          <div v-if="error" class="alert alert-danger mb-4">{{ error }}</div>
+
+          <div v-if="isLoading" class="d-flex justify-content-center align-items-center" style="height: 200px;">
+            <div class="text-center">
+              <div class="spinner-border text-danger mb-3" style="width:3rem; height:3rem;" role="status"></div>
+              <p class="fs-5">Loading cancelled appointments...</p>
+            </div>
           </div>
 
-          <div v-if="!isLoading && cancelledAppointments.length === 0" class="text-muted fs-5 text-center my-5">
-            No cancelled appointments.
+          <div
+              v-else-if="filteredAppointments.length === 0"
+              class="d-flex justify-content-center align-items-center"
+              style="height: 200px;"
+          >
+            <p class="text-muted fs-5">No cancelled appointments found.</p>
           </div>
 
-          <div v-if="cancelledAppointments.length" class="appointments-grid">
-            <AppointmentCard
-                v-for="appt in cancelledAppointments"
+          <div v-else class="row g-4">
+            <div
+                v-for="appt in filteredAppointments"
                 :key="appt.id"
-                :appointment="appt"
-                :show-actions="false"
-            />
+                class="col-sm-6 col-md-4 col-lg-3"
+            >
+              <div class="card shadow-sm h-100 d-flex flex-column">
+                <div class="card-body flex-grow-1 p-3">
+                  <AppointmentCard
+                      :appointment="appt"
+                      :show-actions="false"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </main>
@@ -117,9 +162,33 @@ onMounted(async () => {
   color: #145c32;
 }
 
-.appointments-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 2rem;
+main {
+  background-color: #f8f9fa;
+  border-radius: 0.5rem;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+.card {
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-body {
+  padding-bottom: 0.5rem;
+}
+
+@media (max-width: 576px) {
+  .col-sm-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
 }
 </style>

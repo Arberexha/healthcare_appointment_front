@@ -78,7 +78,7 @@ const formatDate = (isoString) => {
 }
 
 const goToBooking = () => {
-  router.push('/clinic')
+  router.push('/appointment/book')
 }
 
 onMounted(() => {
