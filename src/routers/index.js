@@ -8,14 +8,15 @@ import NotFoundView from '@/views/NotFoundView.vue'
 
 import authRoute from './authRoute'
 import clinicRoute from './clinicRoute'
-import specialtyRoute from './specialityRoute'
+import specialtyRoute from './specialityRoute'  // Shtova këtë linjë
 import doctorRoute from './doctorRoute'
 import receptionistRoute from './receptionistRoute'
-import appointmentRoute from './appointmentRoute'  // <-- import here
+import appointmentRoute from './appointmentRoute'
 
 import { useAuthStore } from '@/stores/auth'
-import AccessDenied from "@/views/Access-denied.vue";
 import notificationsRoute from "@/routers/notificationsRoute.js";
+import AccessDenied from "@/views/Access-denied.vue"
+
 
 const routes = [
     {
@@ -28,7 +29,7 @@ const routes = [
     },
     ...authRoute,
     ...clinicRoute,
-    ...specialtyRoute,
+    ...specialtyRoute,  // Shtova specialtyRoute këtu
     ...doctorRoute,
     ...receptionistRoute,
     ...appointmentRoute,
@@ -90,14 +91,12 @@ router.beforeEach((to, from) => {
     const authStore = useAuthStore()
     const user = authStore.loggedInUser
 
-    // If route has roles and user doesn't have role
     if (to.meta.roles && (!user || !to.meta.roles.includes(user.role))) {
         return {
             name: 'access-denied'
         }
     }
 
-    // If route requires auth and user not logged in
     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
         return {
             name: 'login',
@@ -105,7 +104,6 @@ router.beforeEach((to, from) => {
         }
     }
 
-    // If route does not require auth but user is logged in
     if (!to.meta.requiresAuth && authStore.isLoggedIn) {
         return {
             name: 'home'

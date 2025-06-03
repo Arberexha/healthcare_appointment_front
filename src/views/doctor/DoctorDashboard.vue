@@ -32,6 +32,7 @@ const fetchAppointments = async (doctorId) => {
   }
 }
 
+// existing counts
 const upcomingCount = computed(() =>
     appointments.value.filter(a => a.status === 'confirmed').length
 )
@@ -40,6 +41,11 @@ const cancelledCount = computed(() =>
 )
 const pendingAppointments = computed(() =>
     appointments.value.filter(a => a.status === 'pending')
+)
+
+// new “done” count (adjust the status string if your API uses 'completed' instead of 'done')
+const doneCount = computed(() =>
+    appointments.value.filter(a => a.status === 'done').length
 )
 
 const updateStatus = async (appointmentId, newStatus) => {
@@ -55,11 +61,12 @@ const updateStatus = async (appointmentId, newStatus) => {
   }
 }
 
-// Navigate to different views on card click
+// Navigation for cards
 const goToUpcoming = () => router.push('/doctor/upcoming-appointments')
 const goToCancelled = () => router.push('/doctor/cancelled-appointments')
+// new navigation for completed appointments
+const goToDone = () => router.push('/doctor/completed-appointments')
 
-// Animation hooks for cards
 function beforeEnter(el) {
   el.style.opacity = 0
   el.style.transform = 'translateY(30px)'
@@ -124,10 +131,11 @@ onMounted(async () => {
             <div
                 v-for="(card, index) in [
                 { title: 'Upcoming Appointments', count: upcomingCount, color: 'success', onClick: goToUpcoming },
-                { title: 'Cancelled Appointments', count: cancelledCount, color: 'danger', onClick: goToCancelled }
+                { title: 'Cancelled Appointments', count: cancelledCount, color: 'danger', onClick: goToCancelled },
+                { title: 'Completed Appointments', count: doneCount, color: 'primary', onClick: goToDone }
               ]"
                 :key="card.title"
-                class="col-md-6 clickable-card"
+                class="col-md-4 clickable-card"
                 :data-index="index"
                 @click="card.onClick"
                 role="button"
