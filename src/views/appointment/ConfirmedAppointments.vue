@@ -21,7 +21,41 @@ const filteredAppointments = ref([])
 const isLoading = ref(false)
 const error = ref('')
 
-// Fetch only confirmed on mount, then keep a separate “raw” copy
+const showModal = ref(false)
+const selectedAppointmentId = ref(null)
+const appointmentNotes = ref('')
+
+const showToast = ref(false)
+const toastMessage = ref('')
+
+const openNotesModal = (id) => {
+  selectedAppointmentId.value = id
+  appointmentNotes.value = ''
+  showModal.value = true
+}
+
+const submitNotes = async () => {
+  if (!appointmentNotes.value.trim()) {
+    toastMessage.value = 'Please add notes before completing the appointment.'
+    showToast.value = true
+    setTimeout(() => (showToast.value = false), 3000)
+    return
+  }
+
+  try {
+    await AppointmentService.updateAppointment(selectedAppointmentId.value, {
+      status: 'done',
+      notes: appointmentNotes.value
+    })
+    rawAppointments.value = rawAppointments.value.filter(a => a.id !== selectedAppointmentId.value)
+    filteredAppointments.value = filteredAppointments.value.filter(a => a.id !== selectedAppointmentId.value)
+    showModal.value = false
+  } catch (err) {
+    error.value = 'Failed to update appointment with notes.'
+    console.error(err)
+  }
+}
+
 const fetchAppointments = async (doctorId) => {
   isLoading.value = true
   error.value = ''
@@ -37,13 +71,11 @@ const fetchAppointments = async (doctorId) => {
   }
 }
 
-// Compute unique clinics from rawAppointments
 const clinicOptions = computed(() => {
   const set = new Set(rawAppointments.value.map(a => a.clinic.name))
   return Array.from(set)
 })
 
-// Handler when filter criteria change
 const onFilterChanged = ({ patientText, startDate }) => {
   filteredAppointments.value = rawAppointments.value.filter(a => {
     const fullName = a.patient.fullName || a.patient.user?.fullName || ''
@@ -58,19 +90,6 @@ const onFilterChanged = ({ patientText, startDate }) => {
 
     return textMatch && afterStart
   })
-}
-
-
-// Remove single appointment when “done”
-const updateStatus = async (id, newStatus) => {
-  try {
-    await AppointmentService.updateAppointment(id, { status: newStatus })
-    rawAppointments.value = rawAppointments.value.filter(a => a.id !== id)
-    filteredAppointments.value = filteredAppointments.value.filter(a => a.id !== id)
-  } catch (err) {
-    error.value = 'Failed to update appointment status.'
-    console.error(err)
-  }
 }
 
 const goBack = () => {
@@ -93,13 +112,9 @@ onMounted(async () => {
 
 <template>
   <div class="d-flex flex-column min-vh-100 bg-light animate__animated animate__fadeIn">
-
     <div class="d-flex flex-grow-1">
-      <Sidebar v-if="showSidebar" />
-
       <main class="flex-grow-1 p-5">
         <div class="container">
-          <!-- Back Button -->
           <div class="top-bar mb-4">
             <button class="go-back" @click="goBack">
               <i class="bi bi-arrow-left"></i> Back to Dashboard
@@ -138,15 +153,12 @@ onMounted(async () => {
             >
               <div class="card shadow-sm h-100 d-flex flex-column">
                 <div class="card-body flex-grow-1 p-3">
-                  <AppointmentCard
-                      :appointment="appt"
-                      :show-actions="false"
-                  />
+                  <AppointmentCard :appointment="appt" :show-actions="false" />
                 </div>
                 <div class="card-footer bg-transparent border-0 text-center py-3">
                   <button
                       class="btn btn-success w-100"
-                      @click="updateStatus(appt.id, 'done')"
+                      @click="openNotesModal(appt.id)"
                   >
                     <i class="bi bi-check2-circle me-1"></i>
                     Mark Done
@@ -157,6 +169,32 @@ onMounted(async () => {
           </div>
         </div>
       </main>
+    </div>
+
+    <!-- Modal -->
+    <div v-if="showModal" class="modal-backdrop">
+      <div class="modal-content">
+        <h5 class="mb-3">Add Notes Before Completing</h5>
+        <textarea
+            class="form-control mb-3"
+            v-model="appointmentNotes"
+            placeholder="Enter diagnosis, prescriptions, or any notes..."
+            rows="5"
+        ></textarea>
+        <div class="d-flex justify-content-end gap-2">
+          <button class="btn btn-secondary" @click="showModal = false">Cancel</button>
+          <button class="btn btn-success" @click="submitNotes">Submit & Complete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div v-if="showToast" class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div class="toast-custom d-flex justify-content-between w-100">
+        <i class="bi bi-exclamation-triangle-fill toast-icon"></i>
+        <span class="flex-grow-1">{{ toastMessage }}</span>
+        <button type="button" class="btn-close" @click="showToast = false" aria-label="Close"></button>
+      </div>
     </div>
   </div>
 </template>
@@ -225,6 +263,64 @@ h2 {
   .col-sm-6 {
     flex: 0 0 100%;
     max-width: 100%;
+  }
+}
+
+/* Modal Styles */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 0.75rem;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Toast Styles */
+.toast-container {
+  z-index: 1080;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.toast-custom {
+  background: rgba(255, 193, 7, 0.95);
+  color: #212529;
+  border: none;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toast-icon {
+  font-size: 1.3rem;
+  color: #856404;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 </style>

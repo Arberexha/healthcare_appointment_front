@@ -57,7 +57,6 @@ const onFilterChanged = ({ patientText, startDate }) => {
   })
 }
 
-
 const goBack = () => {
   router.push({ name: 'doctor-dashboard' })
 }
@@ -78,10 +77,7 @@ onMounted(async () => {
 
 <template>
   <div class="d-flex flex-column min-vh-100 bg-light animate__animated animate__fadeIn">
-
     <div class="d-flex flex-grow-1">
-
-
       <main class="flex-grow-1 p-5">
         <div class="container">
           <!-- Back Button -->
@@ -127,10 +123,15 @@ onMounted(async () => {
                       :appointment="appt"
                       :show-actions="false"
                   />
+                  <div v-if="appt.notes" class="mt-3">
+                    <h6 class="text-success fw-bold mb-1">Notes:</h6>
+                    <p class="text-muted mb-0">{{ appt.notes }}</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+
         </div>
       </main>
     </div>
@@ -183,6 +184,11 @@ h2 {
 
 .card-body {
   padding-bottom: 0.5rem;
+}
+
+.card-body p {
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
 @media (max-width: 576px) {
