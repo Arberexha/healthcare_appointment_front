@@ -2,7 +2,8 @@ import axios from 'axios'
 import router from '@/routers' // make sure this is the correct router import path
 
 const client = axios.create({
-    baseURL: 'http://localhost:8080/api/v1/',
+    // baseURL: 'http://localhost:8080/api/v1/',
+    baseURL: import.meta.env.VITE_API_URL,
     headers: {
         'Content-Type': 'application/json',
     }

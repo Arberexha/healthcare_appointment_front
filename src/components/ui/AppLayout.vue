@@ -1,6 +1,6 @@
 <script setup>
 import { ref, provide } from 'vue'
-import TheSideBar from '@/components/ui/SideBar.vue'
+import TheSidebar from '@/components/ui/Sidebar.vue'
 import TheNavBar from '@/components/ui/Navbar.vue'
 
 const showSidebar = ref(true)
@@ -14,7 +14,7 @@ provide('toggleSidebar', toggleSidebar)
   <div class="d-flex flex-column min-vh-100 bg-light">
     <TheNavBar />
     <div class="d-flex flex-grow-1">
-      <TheSideBar v-if="showSidebar" />
+      <TheSidebar v-if="showSidebar" />
       <div class="flex-grow-1 p-4">
         <router-view />
       </div>
