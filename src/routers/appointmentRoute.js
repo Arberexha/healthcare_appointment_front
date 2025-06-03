@@ -3,11 +3,10 @@ import AppointmentBookView from '@/views/appointment/AppointmentBookView.vue'
 
 import CancelledAppointmentsView from '@/views/appointment/CancelledAppointments.vue'
 import ConfirmedAppointments from "@/views/appointment/ConfirmedAppointments.vue";
-<<<<<<< HEAD
+
 import CompletedAppointments from "@/views/appointment/CompletedAppointments.vue";
-=======
 import AppointmentBookUserView from "@/views/appointment/AppointmentBookUserView.vue";
->>>>>>> 37b0534a4f93d9218735948cf761c12a3777038b
+
 
 export default [
     {

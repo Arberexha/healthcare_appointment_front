@@ -41,7 +41,7 @@ const clinicOptions = computed(() => {
   return Array.from(set)
 })
 
-const onFilterChanged = ({ patientText, clinic, startDate, endDate }) => {
+const onFilterChanged = ({ patientText, startDate }) => {
   filteredAppointments.value = rawAppointments.value.filter(a => {
     const fullName = a.patient.fullName || a.patient.user?.fullName || ''
     const email = a.patient.email || ''
@@ -50,15 +50,13 @@ const onFilterChanged = ({ patientText, clinic, startDate, endDate }) => {
         email.toLowerCase().includes(patientText.toLowerCase())
     )
 
-    const clinicMatch = clinic === '' || a.clinic.name === clinic
-
     const apptDate = new Date(a.appointmentDate).toISOString().slice(0, 10)
     const afterStart = !startDate || apptDate >= startDate
-    const beforeEnd = !endDate || apptDate <= endDate
 
-    return textMatch && clinicMatch && afterStart && beforeEnd
+    return textMatch && afterStart
   })
 }
+
 
 const goBack = () => {
   router.push({ name: 'doctor-dashboard' })

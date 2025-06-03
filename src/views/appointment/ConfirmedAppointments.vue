@@ -44,9 +44,8 @@ const clinicOptions = computed(() => {
 })
 
 // Handler when filter criteria change
-const onFilterChanged = ({ patientText, clinic, startDate, endDate }) => {
+const onFilterChanged = ({ patientText, startDate }) => {
   filteredAppointments.value = rawAppointments.value.filter(a => {
-    // Patient name or email match (case-insensitive)
     const fullName = a.patient.fullName || a.patient.user?.fullName || ''
     const email = a.patient.email || ''
     const textMatch = (
@@ -54,17 +53,13 @@ const onFilterChanged = ({ patientText, clinic, startDate, endDate }) => {
         email.toLowerCase().includes(patientText.toLowerCase())
     )
 
-    // Clinic match
-    const clinicMatch = clinic === '' || a.clinic.name === clinic
-
-    // Date range match
     const apptDate = new Date(a.appointmentDate).toISOString().slice(0, 10)
     const afterStart = !startDate || apptDate >= startDate
-    const beforeEnd = !endDate || apptDate <= endDate
 
-    return textMatch && clinicMatch && afterStart && beforeEnd
+    return textMatch && afterStart
   })
 }
+
 
 // Remove single appointment when “done”
 const updateStatus = async (id, newStatus) => {
@@ -100,7 +95,7 @@ onMounted(async () => {
   <div class="d-flex flex-column min-vh-100 bg-light animate__animated animate__fadeIn">
 
     <div class="d-flex flex-grow-1">
-
+      <Sidebar v-if="showSidebar" />
 
       <main class="flex-grow-1 p-5">
         <div class="container">
