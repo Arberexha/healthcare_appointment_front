@@ -73,6 +73,16 @@ const isDoctor = auth.loggedInUser?.role === 'DOCTOR'
           <i class="bi bi-person-circle text-success me-2"></i> Profile
         </RouterLink>
       </li>
+
+      <li class="nav-item mb-2">
+        <RouterLink
+            to="/activity"
+            class="nav-link d-flex align-items-center text-dark px-3 py-2 rounded"
+            :class="{ 'active-link': route.path === '/activity' }"
+        >
+          <i class="bi bi-bell-fill text-success me-2"></i> Activity Log
+        </RouterLink>
+      </li>
       <!-- Speciality -->
 
     </ul>

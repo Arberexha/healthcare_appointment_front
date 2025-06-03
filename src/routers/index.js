@@ -15,6 +15,7 @@ import appointmentRoute from './appointmentRoute'  // <-- import here
 
 import { useAuthStore } from '@/stores/auth'
 import AccessDenied from "@/views/Access-denied.vue";
+import notificationsRoute from "@/routers/notificationsRoute.js";
 
 const routes = [
     {
@@ -31,6 +32,7 @@ const routes = [
     ...doctorRoute,
     ...receptionistRoute,
     ...appointmentRoute,
+    ...notificationsRoute,
     {
         path: '/home',
         redirect: '/'
