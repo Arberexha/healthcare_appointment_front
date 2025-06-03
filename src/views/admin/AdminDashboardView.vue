@@ -6,7 +6,7 @@ import Sidebar from '@/components/ui/Sidebar.vue'
 import ClinicService from '@/services/clinicService.js'
 import UserService from '@/services/userService.js'
 import DoctorService from '@/services/doctorService.js'
-import specialityService from "@/services/specialityService.js";
+import SpecialityService  from "@/services/specialityService.js";
 
 const router = useRouter()
 
@@ -51,7 +51,7 @@ const fetchDoctorCount = async () => {
 
 const fetchSpecialtyCount = async () => {
   try {
-    const specialties = await SpecialtyService.getAllSpecialties()
+    const specialties = await SpecialityService.getAllSpecialties()
     specialtyCount.value = specialties.length
   } catch (error) {
     console.error('Failed to fetch specialties:', error)
