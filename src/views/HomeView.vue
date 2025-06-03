@@ -108,12 +108,16 @@ onMounted(() => {
           <!-- Functional Cards -->
           <div class="row text-center mb-5">
             <div class="col-md-4 mb-4">
-              <div class="card shadow-sm border-0 p-4 h-100 animate__animated animate__fadeInUp animate__delay-1s">
+              <div
+                  class="card shadow-sm border-0 p-4 h-100 animate__animated animate__fadeInUp animate__delay-1s clickable"
+                  @click="router.push('/appointment/book')"
+              >
                 <i class="bi bi-calendar2-check-fill fs-1 text-success mb-3"></i>
                 <h5 class="fw-bold">Book Appointment</h5>
                 <p class="text-muted">Quickly schedule your next visit with our specialists.</p>
               </div>
             </div>
+
             <div class="col-md-4 mb-4">
               <div class="card shadow-sm border-0 p-4 h-100 animate__animated animate__fadeInUp animate__delay-2s">
                 <i class="bi bi-clock-history fs-1 text-info mb-3"></i>

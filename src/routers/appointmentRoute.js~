@@ -24,6 +24,9 @@ export default [
         meta: { requiresAuth: true }
     },
     {
+        path: '/appointment/book'
+    },
+    {
         path: '/doctor/cancelled-appointments',
         name: 'cancelled-appointments',
         component: CancelledAppointmentsView,
