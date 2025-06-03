@@ -29,7 +29,7 @@ export default [
     },
     {
         path: '/appointment/book',
-        name: 'appointment-book',
+        name: 'appointment-book-user',
         component: AppointmentBookUserView,
         meta: { requiresAuth: true }
     },
