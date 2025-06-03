@@ -1,4 +1,5 @@
 import client from '@/helpers/client.js'
+import axios from "axios";
 
 class AppointmentService {
     async getAllAppointments() {
@@ -37,9 +38,14 @@ class AppointmentService {
     }
 
     async getAppointmentsByPatient(patientId) {
-        const response = await client.get(`/appointments/patients/${patientId}`);
+        const response = await client.get(`/appointments/patients/${patientId}`); // Use path param here
         return response.data;
     }
+
+    const cancelAppointment = async (id) => {
+        return await axios.put(`/appointments/${id}/cancel`)
+    }
+
 
 }
 

@@ -15,11 +15,14 @@ provide('toggleSidebar', toggleSidebar)
 
 const router = useRouter()
 const authStore = useAuthStore()
-const { showError } = useAppToast()
+const { showError, showSuccess } = useAppToast()
 
 const appointments = ref([])
 const isLoading = ref(false)
 const error = ref('')
+
+const showCancelModal = ref(false)
+const selectedAppointment = ref(null)
 
 const fetchAppointments = async () => {
   if (!authStore.loggedInUser?.id) {
@@ -39,6 +42,29 @@ const fetchAppointments = async () => {
   }
 }
 
+const promptCancel = (appointment) => {
+  selectedAppointment.value = appointment
+  showCancelModal.value = true
+}
+
+const confirmCancel = async () => {
+  try {
+    const success = await AppointmentService.cancelAppointment(selectedAppointment.value.id)
+    if (success) {
+      showSuccess('Appointment cancelled successfully.')
+      await fetchAppointments()
+    } else {
+      throw new Error('Cancel request failed.')
+    }
+  } catch (err) {
+    showError('Failed to cancel appointment.')
+    console.error(err)
+  } finally {
+    showCancelModal.value = false
+    selectedAppointment.value = null
+  }
+}
+
 const formatDate = (isoString) => {
   const options = {
     year: 'numeric',
@@ -49,6 +75,10 @@ const formatDate = (isoString) => {
     timeZone: 'UTC'
   }
   return new Date(isoString).toLocaleString(undefined, options)
+}
+
+const goToBooking = () => {
+  router.push('/clinic')
 }
 
 onMounted(() => {
@@ -64,6 +94,12 @@ onMounted(() => {
       <main class="flex-grow-1 p-4">
         <div class="container">
           <h1 class="text-success mb-5 text-center">📅 My Appointments</h1>
+
+          <div class="text-center mb-4">
+            <button class="btn btn-success" @click="goToBooking">
+              <i class="bi bi-calendar-plus"></i> Book New Appointment
+            </button>
+          </div>
 
           <div v-if="error" class="alert alert-danger">{{ error }}</div>
 
@@ -87,15 +123,41 @@ onMounted(() => {
               <p class="appointment-date">
                 <i class="bi bi-calendar-event icon"></i> {{ formatDate(appointment.appointmentDate) }}
               </p>
-              <p class="status" :class="{
-                'text-success': appointment.status === 'confirmed',
-                'text-warning': appointment.status === 'pending',
-                'text-danger': appointment.status === 'cancelled'
-              }">
-                Status: {{ appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1) }}
-              </p>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <p class="status mb-0" :class="{
+                  'text-success': appointment.status === 'confirmed',
+                  'text-warning': appointment.status === 'pending',
+                  'text-danger': appointment.status === 'cancelled'
+                }">
+                  Status: {{ appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1) }}
+                </p>
+                <button
+                    v-if="appointment.status !== 'cancelled'"
+                    class="btn btn-outline-danger btn-sm"
+                    @click="promptCancel(appointment)"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           </div>
+
+          <!-- Cancel Confirmation Modal -->
+          <transition name="fade">
+            <div v-if="showCancelModal" class="modal-overlay">
+              <div class="modal-content animate__animated animate__zoomIn">
+                <h5 class="mb-3 text-danger">Cancel Appointment</h5>
+                <p>Are you sure you want to cancel your appointment with
+                  <strong>Dr. {{ selectedAppointment?.doctor?.fullName || selectedAppointment?.doctor?.user?.fullName }}</strong>
+                  at <strong>{{ selectedAppointment?.clinic?.name }}</strong>?</p>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                  <button class="btn btn-sm cancel-btn" @click="showCancelModal = false">Keep</button>
+                  <button class="btn btn-sm confirm-btn" @click="confirmCancel">Yes, Cancel</button>
+                </div>
+              </div>
+            </div>
+          </transition>
+
         </div>
       </main>
     </div>
@@ -164,5 +226,45 @@ onMounted(() => {
   margin-right: 0.6rem;
   font-size: 1.2rem;
   color: #198754;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.modal-content {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 2rem;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+.cancel-btn {
+  background: #f1f1f1;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+}
+.confirm-btn {
+  background: #dc3545;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+}
+.confirm-btn:hover {
+  background: #c82333;
+}
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.4s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
 }
 </style>

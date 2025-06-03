@@ -5,6 +5,8 @@ import { ref, onMounted, provide, computed } from 'vue'
 import DoctorService from '@/services/doctorService'
 import ClinicService from "@/services/clinicService.js"
 import { useRouter } from "vue-router"
+import AppointmentService from "@/services/appointmentService.js";
+import { useAuthStore } from '@/stores/auth'
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -16,6 +18,8 @@ const router = useRouter()
 
 const doctorCount = ref(0)
 const clinicCount = ref(0)
+const patientAppointmentCount = ref(0)
+const authStore = useAuthStore()
 
 const fetchDoctorCount = async () => {
   try {
@@ -36,12 +40,26 @@ const fetchClinicCount = async () => {
   }
 }
 
+const fetchPatientAppointments = async () => {
+  try {
+    const patientId = authStore.loggedInUser?.id
+    if (!patientId) return
+
+    const appointments = await AppointmentService.getAppointmentsByPatient(patientId)
+    patientAppointmentCount.value = appointments.length
+  } catch (err) {
+    console.error('Error fetching patient appointments:', err)
+  }
+}
+
+
 const stats = computed(() => [
   {
     title: 'Appointments This Week',
-    count: 5,
+    count: patientAppointmentCount.value,
     textClass: 'text-success',
-    clickable: false,
+    clickable: true,
+    route: '/appointment'
   },
   {
     title: 'Doctors Available',
@@ -67,6 +85,7 @@ const stats = computed(() => [
 onMounted(() => {
   fetchDoctorCount()
   fetchClinicCount()
+  fetchPatientAppointments()
 })
 </script>
 
@@ -153,4 +172,4 @@ onMounted(() => {
 .clickable {
   cursor: pointer;
 }
-</style> no but look , cuz when i am in the admins account it shows me right the number for available doctors , but when im in another users account is showing 0
+</style>
