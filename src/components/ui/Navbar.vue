@@ -14,7 +14,7 @@ const unseenCount = ref(0)
 
 const toggleSidebar = inject('toggleSidebar')
 
-onMounted(async () => {
+const fetchNotificationCount = async () => {
   const userId = auth.loggedInUser?.id
   if (!userId) return
 
@@ -24,6 +24,18 @@ onMounted(async () => {
   } catch (err) {
     console.error('Failed to load notification count', err)
   }
+}
+
+
+onMounted(() => {
+  fetchNotificationCount()
+
+  window.addEventListener('focus', () => {
+    if (localStorage.getItem('notificationsRead') === 'true') {
+      fetchNotificationCount()
+      localStorage.removeItem('notificationsRead')
+    }
+  })
 })
 
 const handleLogout = () => {

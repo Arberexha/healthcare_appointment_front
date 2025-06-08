@@ -21,13 +21,22 @@ onMounted(async () => {
     const userId = auth.loggedInUser?.id
     if (!userId) return
 
-    notifications.value = await NotificationService.getUserNotifications(userId)
+    const allNotifications = await NotificationService.getUserNotifications(userId)
+    notifications.value = allNotifications
+
+    // Mark unseen notifications as read
+    for (const n of allNotifications) {
+      if (!n.seen) {
+        await NotificationService.markAsRead(n.id)
+      }
+    }
   } catch (err) {
     console.error('Failed to load notifications:', err)
   } finally {
     loading.value = false
   }
 })
+
 </script>
 
 <template>

@@ -32,7 +32,8 @@ const fetchAppointments = async () => {
   isLoading.value = true
   error.value = ''
   try {
-    appointments.value = await AppointmentService.getAppointmentsByPatient(authStore.loggedInUser.id)
+    const fetched = await AppointmentService.getAppointmentsByPatient(authStore.loggedInUser.id)
+    appointments.value = fetched.map(a => ({ ...a, showNote: false }))
   } catch (err) {
     error.value = 'Failed to load appointments.'
     showError(error.value)
@@ -86,6 +87,7 @@ onMounted(() => {
 })
 </script>
 
+
 <template>
   <div class="d-flex flex-column min-vh-100 bg-light">
     <Navbar />
@@ -113,7 +115,11 @@ onMounted(() => {
           </div>
 
           <div class="appointments-grid" v-if="appointments.length">
-            <div v-for="appointment in appointments" :key="appointment.id" class="appointment-card animate__animated animate__fadeInUp">
+            <div
+                v-for="appointment in appointments"
+                :key="appointment.id"
+                class="appointment-card animate__animated animate__fadeInUp"
+            >
               <h4 class="doctor-name">
                 Dr. {{ appointment.doctor.fullName || appointment.doctor.user?.fullName }}
               </h4>
@@ -123,6 +129,7 @@ onMounted(() => {
               <p class="appointment-date">
                 <i class="bi bi-calendar-event icon"></i> {{ formatDate(appointment.appointmentDate) }}
               </p>
+
               <div class="d-flex justify-content-between align-items-center mt-2">
                 <p class="status mb-0" :class="{
                   'text-success': appointment.status === 'confirmed',
@@ -132,12 +139,30 @@ onMounted(() => {
                   Status: {{ appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1) }}
                 </p>
                 <button
-                    v-if="appointment.status !== 'cancelled'"
+                    v-if="appointment.status !== 'cancelled' && appointment.status !== 'done'"
                     class="btn btn-outline-danger btn-sm"
                     @click="promptCancel(appointment)"
                 >
                   Cancel
                 </button>
+                <button
+                    v-if="appointment.status === 'done' && appointment.notes"
+                    class="btn btn-outline-success btn-sm"
+                    @click="appointment.showNote = !appointment.showNote"
+                >
+                  <i class="bi bi-chat-left-text"></i> Doctor's Note
+                </button>
+              </div>
+
+              <div
+                  v-if="appointment.status === 'done' && appointment.notes && appointment.showNote"
+                  class="doctor-note-box mt-3 p-3 rounded"
+              >
+                <div class="d-flex align-items-center mb-2">
+                  <i class="bi bi-chat-left-text-fill me-2 text-success"></i>
+                  <span class="fw-bold">Doctor's Note:</span>
+                </div>
+                <p class="mb-0 text-dark">{{ appointment.notes }}</p>
               </div>
             </div>
           </div>
@@ -147,9 +172,11 @@ onMounted(() => {
             <div v-if="showCancelModal" class="modal-overlay">
               <div class="modal-content animate__animated animate__zoomIn">
                 <h5 class="mb-3 text-danger">Cancel Appointment</h5>
-                <p>Are you sure you want to cancel your appointment with
+                <p>
+                  Are you sure you want to cancel your appointment with
                   <strong>Dr. {{ selectedAppointment?.doctor?.fullName || selectedAppointment?.doctor?.user?.fullName }}</strong>
-                  at <strong>{{ selectedAppointment?.clinic?.name }}</strong>?</p>
+                  at <strong>{{ selectedAppointment?.clinic?.name }}</strong>?
+                </p>
                 <div class="d-flex justify-content-end gap-2 mt-4">
                   <button class="btn btn-sm cancel-btn" @click="showCancelModal = false">Keep</button>
                   <button class="btn btn-sm confirm-btn" @click="confirmCancel">Yes, Cancel</button>
@@ -157,12 +184,13 @@ onMounted(() => {
               </div>
             </div>
           </transition>
-
         </div>
       </main>
     </div>
   </div>
 </template>
+
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css';
@@ -199,6 +227,15 @@ onMounted(() => {
   font-size: 1.4rem;
   color: #198754;
   margin-bottom: 0.4rem;
+}
+
+.doctor-note-box {
+  background-color: #f0fdf4;
+  border-left: 5px solid #198754;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  word-wrap: break-word;
+  white-space: pre-wrap;
 }
 
 .clinic-name, .appointment-date, .status {

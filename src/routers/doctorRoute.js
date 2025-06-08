@@ -39,7 +39,7 @@ export default [
         component: DoctorDashboard,
         meta: {
             requiresAuth: true,
-            roles: [ROLES.DOCTOR, ROLES.ADMIN]
+            roles: [ROLES.DOCTOR]
         }
     }
 ]
