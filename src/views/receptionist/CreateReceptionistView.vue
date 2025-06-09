@@ -3,6 +3,9 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ClinicService from '@/services/clinicService.js'
 import UserService from '@/services/userService.js'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
 
 const isLoading = ref(false)
 const router = useRouter()
@@ -77,49 +80,75 @@ const handleSubmit = async () => {
       <div v-if="successMessage" class="alert alert-success" role="alert">{{ successMessage }}</div>
 
       <div class="mb-3">
-        <label class="form-label">First Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" v-model.trim="formData.firstName" required />
+        <AppInput
+            id="firstName"
+            label="First Name *"
+            type="text"
+            placeholder="Enter first name"
+            v-model.trim="formData.firstName"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Last Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" v-model.trim="formData.lastName" required />
+        <AppInput
+            id="lastName"
+            label="Last Name *"
+            type="text"
+            placeholder="Enter last name"
+            v-model.trim="formData.lastName"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Email <span class="text-danger">*</span></label>
-        <input type="email" class="form-control" v-model.trim="formData.email" required />
+        <AppInput
+            id="email"
+            label="Email *"
+            type="email"
+            placeholder="Enter email"
+            v-model.trim="formData.email"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Password <span class="text-danger">*</span></label>
-        <input type="password" class="form-control" v-model="formData.password" required />
+        <AppInput
+            id="password"
+            label="Password *"
+            type="password"
+            placeholder="Enter password"
+            v-model="formData.password"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Phone Number</label>
-        <input type="tel" class="form-control" v-model.trim="formData.phoneNumber" placeholder="+383 44 123 456" />
+        <AppInput
+            id="phoneNumber"
+            label="Phone Number"
+            type="tel"
+            placeholder="+383 44 123 456"
+            v-model.trim="formData.phoneNumber"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Clinic <span class="text-danger">*</span></label>
-        <select class="form-select" v-model="formData.clinicId" required>
-          <option disabled value="">Select a clinic</option>
-          <option v-for="clinic in clinics" :key="clinic.id" :value="clinic.id">
-            {{ clinic.name }}
-          </option>
-        </select>
+        <AppSelect
+            id="clinic"
+            label="Clinic *"
+            v-model="formData.clinicId"
+            :options="clinics.map(c => ({ value: c.id, label: c.name }))"
+            :default-option="{ value: '', label: 'Select a clinic' }"
+        />
       </div>
 
       <div class="text-end mt-4">
-        <button type="submit" class="btn btn-success" :disabled="isLoading">
-          {{ isLoading ? 'Registering...' : 'Create Receptionist' }}
-        </button>
+        <AppButton type="submit" class="btn btn-success" :isLoading="isLoading">
+          Create Receptionist
+        </AppButton>
         <router-link to="/admin" class="btn btn-outline-secondary ms-2">Cancel</router-link>
       </div>
     </form>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DoctorService from '@/services/doctorService.js'
+import AppButton from "@/components/ui/AppButton.vue";
 
 const route = useRoute()
 const router = useRouter()
@@ -43,9 +44,9 @@ onMounted(fetchDoctors)
 
 <template>
   <div class="view-container">
-    <button class="btn btn-outline-success mb-4" @click="goBack">
+    <AppButton class="btn btn-outline-success mb-4" @click="goBack">
       ← Back
-    </button>
+    </AppButton>
 
     <h2 class="view-title">Doctors for Clinic: {{ clinicName }}</h2>
 
@@ -75,9 +76,9 @@ onMounted(fetchDoctors)
           <p><i class="bi bi-telephone-fill"></i> {{ doctor.phoneNumber || 'N/A' }}</p>
           <p><i class="bi bi-heart-pulse-fill"></i> {{ doctor.specialty?.name || 'No specialty' }}</p>
         </div>
-        <button class="btn btn-success mt-3" @click="bookAppointment(doctor.id)">
+        <AppButton class="btn btn-success mt-3" @click="bookAppointment(doctor.id)">
           Book Appointment
-        </button>
+        </AppButton>
       </div>
     </div>
   </div>

@@ -1,9 +1,13 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import DoctorService from '@/services/doctorService.js'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue"
+import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
+const auth = useAuthStore()
+
 const doctors = ref([])
 const showModal = ref(false)
 const selectedDoctor = ref(null)
@@ -45,19 +49,25 @@ const handleUpdate = (id) => {
 }
 
 const goBack = () => {
-  router.push({ name: 'admin' })
+  const role = auth.loggedInUser?.role
+  if (role === 'RECEPTIONIST') {
+    router.push({ name: 'receptionist-dashboard' })
+  } else {
+    router.push({ name: 'admin' })
+  }
 }
 
 onMounted(fetchDoctors)
 </script>
 
+
 <template>
   <div class="view-container">
     <!-- Go Back -->
     <div class="top-bar">
-      <button class="go-back" @click="goBack">
+      <AppButton class="go-back" @click="goBack">
         <i class="bi bi-arrow-left"></i> Back
-      </button>
+      </AppButton>
     </div>
 
     <!-- Title -->
@@ -91,12 +101,12 @@ onMounted(fetchDoctors)
           <p><i class="bi bi-heart-pulse-fill"></i> {{ doctor.specialty?.name || 'No specialty assigned' }}</p>
         </div>
         <div class="card-actions">
-          <button class="action-btn update" @click="handleUpdate(doctor.id)">
+          <AppButton class="action-btn update" @click="handleUpdate(doctor.id)">
             <i class="bi bi-pencil-square"></i>
-          </button>
-          <button class="action-btn delete" @click="openDeleteModal(doctor)">
+          </AppButton>
+          <AppButton class="action-btn delete" @click="openDeleteModal(doctor)">
             <i class="bi bi-trash-fill"></i>
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
@@ -111,8 +121,8 @@ onMounted(fetchDoctors)
             <strong>{{ selectedDoctor?.fullName || 'Unknown Doctor' }}</strong>?
           </p>
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <button class="btn btn-sm cancel-btn" @click="showModal = false">Cancel</button>
-            <button class="btn btn-sm confirm-btn" @click="confirmDelete">Yes, Delete</button>
+            <AppButton class="btn btn-sm cancel-btn" @click="showModal = false">Cancel</AppButton>
+            <AppButton class="btn btn-sm confirm-btn" @click="confirmDelete">Yes, Delete</AppButton>
           </div>
         </div>
       </div>

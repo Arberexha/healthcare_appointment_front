@@ -134,19 +134,6 @@ const handleCardClick = (stat) => {
               </div>
             </div>
 
-            <!-- (Optional) Add Patient or Appointment Card -->
-            <!--
-            <div class="col-md-6 col-lg-3">
-              <div class="card dashboard-card create-card h-100 text-center shadow border-0 clickable"
-                   @click="$router.push({ name: 'create-appointment' })">
-                <div class="card-body d-flex flex-column align-items-center justify-content-center">
-                  <i class="bi bi-calendar-plus text-success fs-1 mb-2"></i>
-                  <h5 class="card-title fw-bold mb-2">Schedule Appointment</h5>
-                  <p class="card-text text-muted">Book a new appointment</p>
-                </div>
-              </div>
-            </div>
-            -->
           </div>
         </div>
       </main>

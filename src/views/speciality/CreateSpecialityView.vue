@@ -3,6 +3,8 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import SpecialtyService from '@/services/specialityService.js'
 import { useAppToast } from '@/composables/useAppToast'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
 
 const isLoading = ref(false)
 const router = useRouter()
@@ -42,25 +44,25 @@ const handleSubmit = async () => {
     <h2 class="text-success mb-4 text-center">🧠 Add New Specialty</h2>
     <form @submit.prevent="handleSubmit" class="card p-4 shadow border-0 rounded-4">
       <div class="mb-3">
-        <label class="form-label">Specialty Name</label>
-        <input
+        <AppInput
+            id="specialtyName"
+            label="Specialty Name"
             type="text"
-            class="form-control"
-            v-model.trim="formData.name"
             placeholder="Ex: Cardiology, Dermatology, Pediatrics"
-            required
+            v-model.trim="formData.name"
         />
       </div>
 
       <div class="text-end mt-4">
-        <button type="submit" class="btn btn-success" :disabled="isLoading">
-          {{ isLoading ? 'Creating...' : 'Create Specialty' }}
-        </button>
+        <AppButton type="submit" class="btn btn-success" :isLoading="isLoading">
+          Create Specialty
+        </AppButton>
         <router-link to="/admin" class="btn btn-outline-secondary ms-2">Cancel</router-link>
       </div>
     </form>
   </div>
 </template>
+
 
 
 <style scoped>

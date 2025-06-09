@@ -6,6 +6,7 @@ import AppointmentService from '@/services/appointmentService.js'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppToast } from '@/composables/useAppToast.js'
+import AppButton from "@/components/ui/AppButton.vue";
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -87,7 +88,6 @@ onMounted(() => {
 })
 </script>
 
-
 <template>
   <div class="d-flex flex-column min-vh-100 bg-light">
     <Navbar />
@@ -98,9 +98,9 @@ onMounted(() => {
           <h1 class="text-success mb-5 text-center">📅 My Appointments</h1>
 
           <div class="text-center mb-4">
-            <button class="btn btn-success" @click="goToBooking">
+            <AppButton class="btn btn-success" @click="goToBooking">
               <i class="bi bi-calendar-plus"></i> Book New Appointment
-            </button>
+            </AppButton>
           </div>
 
           <div v-if="error" class="alert alert-danger">{{ error }}</div>
@@ -131,27 +131,30 @@ onMounted(() => {
               </p>
 
               <div class="d-flex justify-content-between align-items-center mt-2">
-                <p class="status mb-0" :class="{
-                  'text-success': appointment.status === 'confirmed',
-                  'text-warning': appointment.status === 'pending',
-                  'text-danger': appointment.status === 'cancelled'
-                }">
+                <p
+                    class="status mb-0"
+                    :class="{
+                    'text-success': appointment.status === 'confirmed',
+                    'text-warning': appointment.status === 'pending',
+                    'text-danger': appointment.status === 'cancelled'
+                  }"
+                >
                   Status: {{ appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1) }}
                 </p>
-                <button
+                <AppButton
                     v-if="appointment.status !== 'cancelled' && appointment.status !== 'done'"
                     class="btn btn-outline-danger btn-sm"
                     @click="promptCancel(appointment)"
                 >
                   Cancel
-                </button>
-                <button
+                </AppButton>
+                <AppButton
                     v-if="appointment.status === 'done' && appointment.notes"
                     class="btn btn-outline-success btn-sm"
                     @click="appointment.showNote = !appointment.showNote"
                 >
                   <i class="bi bi-chat-left-text"></i> Doctor's Note
-                </button>
+                </AppButton>
               </div>
 
               <div
@@ -178,8 +181,12 @@ onMounted(() => {
                   at <strong>{{ selectedAppointment?.clinic?.name }}</strong>?
                 </p>
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                  <button class="btn btn-sm cancel-btn" @click="showCancelModal = false">Keep</button>
-                  <button class="btn btn-sm confirm-btn" @click="confirmCancel">Yes, Cancel</button>
+                  <AppButton class="btn btn-sm cancel-btn" @click="showCancelModal = false">
+                    Keep
+                  </AppButton>
+                  <AppButton class="btn btn-sm confirm-btn" @click="confirmCancel">
+                    Yes, Cancel
+                  </AppButton>
                 </div>
               </div>
             </div>
@@ -189,7 +196,6 @@ onMounted(() => {
     </div>
   </div>
 </template>
-
 
 
 <style scoped>

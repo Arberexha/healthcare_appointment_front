@@ -2,6 +2,8 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -48,22 +50,36 @@ const handleLogin = async () => {
         <h3 class="text-success fw-bold mb-4">Login to Your Account</h3>
 
         <div class="mb-3">
-          <input v-model="user.email" class="form-control rounded-pill" type="email" placeholder="Email" />
+          <AppInput
+              id="login-email"
+              v-model="user.email"
+              type="email"
+              placeholder="Email"
+              :class="'rounded-pill'"
+              label=""
+          />
         </div>
 
         <div class="mb-3">
-          <input v-model="user.password" class="form-control rounded-pill" type="password" placeholder="Password" />
+          <AppInput
+              id="login-password"
+              v-model="user.password"
+              type="password"
+              placeholder="Password"
+              :class="'rounded-pill'"
+              label=""
+          />
         </div>
 
-        <button @click="handleLogin" class="btn btn-success w-100 fw-semibold rounded-pill mb-3">
+        <AppButton @click="handleLogin" class="btn btn-success w-100 fw-semibold rounded-pill mb-3">
           Login
-        </button>
+        </AppButton>
 
         <p class="text-center text-muted">or</p>
 
-        <button @click="router.push('/auth/signup')" class="btn btn-outline-success w-100 fw-semibold rounded-pill">
+        <AppButton @click="router.push('/auth/signup')" class="btn btn-outline-success w-100 fw-semibold rounded-pill">
           Create an Account
-        </button>
+        </AppButton>
 
         <p class="text-center mt-3">
           <a href="#" class="text-success text-decoration-none fw-semibold" @click.prevent="router.push('/auth/forgot-password')">
@@ -91,6 +107,7 @@ const handleLogin = async () => {
     </div>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

@@ -6,6 +6,9 @@ import AppointmentService from '@/services/appointmentService'
 import { useAppToast } from '@/composables/useAppToast'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppInput from "@/components/ui/AppInput.vue";
 
 const clinics = ref([])
 const selectedClinicId = ref('')
@@ -82,71 +85,70 @@ const bookAppointment = async () => {
 
 <template>
   <div class="container py-5" style="max-width: 600px;">
-    <button class="btn btn-outline-success mb-4" @click="$router.back()">← Back</button>
+    <AppButton class="btn btn-outline-success mb-4" @click="$router.back()">
+      ← Back
+    </AppButton>
 
     <div class="card p-4 shadow border-0 rounded-4 animate__animated animate__fadeInUp">
       <h4 class="mb-4 text-success text-center">Book an Appointment</h4>
 
       <form @submit.prevent="bookAppointment">
         <div class="mb-3">
-          <label class="form-label">Clinic</label>
-          <select v-model="selectedClinicId" class="form-select" required>
-            <option disabled value="">-- Select Clinic --</option>
-            <option v-for="clinic in clinics" :key="clinic.id" :value="clinic.id">
-              {{ clinic.name }}
-            </option>
-          </select>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Doctor</label>
-          <select
-              v-model="selectedDoctorId"
+          <AppSelect
+              id="clinic"
+              label="Clinic"
+              v-model="selectedClinicId"
+              :options="clinics.map(c => ({ value: c.id, label: c.name }))"
+              :default-option="{ value: '', label: '-- Select Clinic --' }"
               class="form-select"
-              :disabled="doctors.length === 0"
-              required
-          >
-            <option disabled value="">-- Select Doctor --</option>
-            <option v-for="doc in doctors" :key="doc.id" :value="doc.id">
-              Dr. {{ doc.fullName || doc.user?.fullName }}
-            </option>
-          </select>
+          />
         </div>
 
         <div class="mb-3">
-          <label for="appointmentDate" class="form-label">Date</label>
-          <input
-              type="date"
+          <AppSelect
+              id="doctor"
+              label="Doctor"
+              v-model="selectedDoctorId"
+              :options="doctors.map(d => ({ value: d.id, label: 'Dr. ' + (d.fullName || d.user?.fullName) }))"
+              :default-option="{ value: '', label: '-- Select Doctor --' }"
+              :disabled="doctors.length === 0"
+              class="form-select"
+          />
+        </div>
+
+        <div class="mb-3">
+          <AppInput
               id="appointmentDate"
-              class="form-control"
+              type="date"
+              label="Date"
               v-model="appointmentDate"
               :min="new Date().toISOString().split('T')[0]"
-              required
+              class="form-control"
           />
         </div>
 
         <div class="mb-3">
-          <label for="appointmentTime" class="form-label">Time</label>
-          <input
-              type="time"
+          <AppInput
               id="appointmentTime"
-              class="form-control"
+              type="time"
+              label="Time"
               v-model="appointmentTime"
-              required
+              class="form-control"
           />
         </div>
 
-        <button
+        <AppButton
             type="submit"
             class="btn btn-success w-100"
-            :disabled="isLoading"
+            :isLoading="isLoading"
         >
-          {{ isLoading ? 'Booking...' : 'Book Appointment' }}
-        </button>
+          Book Appointment
+        </AppButton>
       </form>
     </div>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

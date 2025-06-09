@@ -2,6 +2,8 @@
 import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '@/helpers/client'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
 
 const router = useRouter()
 
@@ -53,54 +55,57 @@ const handleReset = async () => {
 <template>
   <div class="container d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div :class="`card shadow-lg p-5 w-100 ${animatedClass}`" style="max-width: 500px; border-radius: 24px;">
-      <!-- Icon -->
       <div class="text-center mb-3">
         <img src="/src/assets/health-icon.svg" alt="Health Icon" style="width: 60px;" />
       </div>
 
-      <!-- Title -->
       <h3 class="text-center text-success mb-4">Reset Your Password</h3>
 
-      <!-- Form Fields -->
       <div class="mb-3">
-        <input
+        <AppInput
             v-model="form.email"
-            class="form-control rounded-pill"
+            id="reset-email"
             type="email"
             placeholder="Email"
+            class="rounded-pill"
+            label=""
         />
       </div>
 
       <div class="mb-3">
-        <input
+        <AppInput
             v-model="form.newPassword"
-            class="form-control rounded-pill"
+            id="reset-new-password"
             type="password"
             placeholder="New Password"
+            class="rounded-pill"
+            label=""
         />
       </div>
 
       <div class="mb-3">
-        <input
+        <AppInput
             v-model="form.confirmPassword"
-            class="form-control rounded-pill"
+            id="reset-confirm-password"
             type="password"
             placeholder="Confirm Password"
+            class="rounded-pill"
+            label=""
         />
       </div>
 
       <!-- Button -->
-      <button @click="handleReset" class="btn btn-success w-100 fw-semibold rounded-pill mb-2">
+      <AppButton @click="handleReset" class="btn btn-success w-100 fw-semibold rounded-pill mb-2">
         Change Password
-      </button>
+      </AppButton>
 
       <!-- Messages -->
       <p v-if="errorMessage" class="text-danger text-center mt-2">{{ errorMessage }}</p>
       <p v-if="successMessage" class="text-success text-center mt-2">{{ successMessage }}</p>
-
     </div>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

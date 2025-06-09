@@ -1,14 +1,22 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import DoctorService from '@/services/doctorService.js'
 import ClinicService from '@/services/clinicService.js'
 import SpecialtyService from '@/services/specialityService.js'
 import { useAppToast } from '@/composables/useAppToast'
+import { useAuthStore } from '@/stores/auth'
+
+import AppButton from "@/components/ui/AppButton.vue"
+import AppInput from "@/components/ui/AppInput.vue"
+import AppSelect from "@/components/ui/AppSelect.vue"
 
 const router = useRouter()
 const route = useRoute()
 const { showSuccess, showError } = useAppToast()
+const auth = useAuthStore()
+
+const isReceptionist = computed(() => auth.loggedInUser?.role === 'RECEPTIONIST')
 
 const isLoading = ref(false)
 const clinics = ref([])
@@ -64,7 +72,7 @@ onMounted(() => {
 })
 
 const handleSubmit = async () => {
-  if (!formData.fullName || !formData.email || !formData.clinicId || !formData.specialtyId) {
+  if (!formData.fullName || !formData.email || (!isReceptionist.value && !formData.clinicId) || !formData.specialtyId) {
     showError('Please fill out all required fields ❗')
     return
   }
@@ -74,8 +82,11 @@ const handleSubmit = async () => {
     const doctorDto = {
       fullName: formData.fullName.trim(),
       phoneNumber: formData.phoneNumber.trim() || null,
-      clinicId: formData.clinicId,
       specialtyId: formData.specialtyId
+    }
+
+    if (!isReceptionist.value) {
+      doctorDto.clinicId = formData.clinicId
     }
 
     await DoctorService.updateDoctor(route.params.id, doctorDto)
@@ -93,48 +104,67 @@ const handleSubmit = async () => {
 }
 </script>
 
-
 <template>
   <div class="container py-5 animate__animated animate__fadeInUp" style="max-width: 700px;">
     <h2 class="text-success mb-4 text-center">🩺 Update Doctor</h2>
     <form @submit.prevent="handleSubmit" class="card p-4 shadow border-0 rounded-4" novalidate>
 
-
       <div class="mb-3">
-        <label class="form-label" for="fullName">Full Name <span class="text-danger">*</span></label>
-        <input id="fullName" type="text" class="form-control" v-model.trim="formData.fullName" required autocomplete="name" />
+        <AppInput
+            id="fullName"
+            label="Full Name *"
+            type="text"
+            placeholder="Enter full name"
+            autocomplete="name"
+            v-model.trim="formData.fullName"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="email">Email (readonly)</label>
-        <input id="email" type="email" class="form-control" v-model.trim="formData.email" readonly />
+        <AppInput
+            id="email"
+            label="Email (readonly)"
+            type="email"
+            readonly
+            v-model.trim="formData.email"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="phoneNumber">Phone Number</label>
-        <input id="phoneNumber" type="tel" class="form-control" v-model.trim="formData.phoneNumber" placeholder="+383 44 123 456" autocomplete="tel" />
+        <AppInput
+            id="phoneNumber"
+            label="Phone Number"
+            type="tel"
+            placeholder="+383 44 123 456"
+            autocomplete="tel"
+            v-model.trim="formData.phoneNumber"
+        />
+      </div>
+
+      <div class="mb-3" v-if="!isReceptionist">
+        <AppSelect
+            id="clinic"
+            label="Clinic *"
+            v-model="formData.clinicId"
+            :options="clinics.map(c => ({ value: c.id, label: c.name }))"
+            :default-option="{ value: '', label: 'Select a clinic' }"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="clinic">Clinic <span class="text-danger">*</span></label>
-        <select id="clinic" class="form-select" v-model="formData.clinicId" required>
-          <option disabled value="">Select a clinic</option>
-          <option v-for="clinic in clinics" :key="clinic.id" :value="clinic.id">{{ clinic.name }}</option>
-        </select>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="specialty">Specialty <span class="text-danger">*</span></label>
-        <select id="specialty" class="form-select" v-model="formData.specialtyId" required>
-          <option disabled value="">Select a specialty</option>
-          <option v-for="spec in specialties" :key="spec.id" :value="spec.id">{{ spec.name }}</option>
-        </select>
+        <AppSelect
+            id="specialty"
+            label="Specialty *"
+            v-model="formData.specialtyId"
+            :options="specialties.map(s => ({ value: s.id, label: s.name }))"
+            :default-option="{ value: '', label: 'Select a specialty' }"
+        />
       </div>
 
       <div class="text-end mt-4">
-        <button type="submit" class="btn btn-success" :disabled="isLoading">
-          {{ isLoading ? 'Updating...' : 'Update Doctor' }}
-        </button>
+        <AppButton type="submit" class="btn btn-success" :isLoading="isLoading">
+          Update Doctor
+        </AppButton>
         <router-link to="/doctor/list" class="btn btn-outline-secondary ms-2">Cancel</router-link>
       </div>
     </form>

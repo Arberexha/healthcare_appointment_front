@@ -2,6 +2,8 @@
 import { onMounted, ref } from 'vue'
 import ClinicService from '@/services/clinicService.js'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue";
+import App from "@/App.vue";
 
 const clinics = ref([])
 const router = useRouter()
@@ -44,9 +46,9 @@ onMounted(fetchClinics)
   <div class="view-container">
     <!-- Go Back -->
     <div class="top-bar">
-      <button class="go-back" @click="$router.push({ name: 'admin' })">
+      <AppButton class="go-back" @click="$router.push({ name: 'admin' })">
         <i class="bi bi-arrow-left"></i> Back
-      </button>
+      </AppButton>
     </div>
 
     <!-- Title -->
@@ -67,12 +69,12 @@ onMounted(fetchClinics)
           <p><i class="bi bi-telephone-fill"></i> {{ clinic.phoneNumber || 'No phone' }}</p>
         </div>
         <div class="card-actions">
-          <button class="action-btn update" @click="handleUpdate(clinic.id)">
+          <AppButton class="action-btn update" @click="handleUpdate(clinic.id)">
             <i class="bi bi-pencil-square"></i>
-          </button>
-          <button class="action-btn delete" @click="openDeleteModal(clinic)">
+          </AppButton>
+          <AppButton class="action-btn delete" @click="openDeleteModal(clinic)">
             <i class="bi bi-trash-fill"></i>
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
@@ -84,8 +86,8 @@ onMounted(fetchClinics)
           <h5 class="mb-3 text-danger">Delete Clinic</h5>
           <p>Are you sure you want to delete <strong>{{ selectedClinic?.name }}</strong>?</p>
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <button class="btn btn-sm cancel-btn" @click="showModal = false">Cancel</button>
-            <button class="btn btn-sm confirm-btn" @click="confirmDelete">Yes, Delete</button>
+            <AppButton class="btn btn-sm cancel-btn" @click="showModal = false">Cancel</AppButton>
+            <AppButton class="btn btn-sm confirm-btn" @click="confirmDelete">Yes, Delete</AppButton>
           </div>
         </div>
       </div>

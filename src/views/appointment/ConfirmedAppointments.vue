@@ -8,6 +8,7 @@ import AppointmentService from '@/services/appointmentService.js'
 import { useAuthStore } from '@/stores/auth'
 import AppointmentCard from '@/components/ui/AppointmentCard.vue'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue";
 
 const showSidebar = ref(true)
 const toggleSidebar = () => (showSidebar.value = !showSidebar.value)
@@ -116,9 +117,9 @@ onMounted(async () => {
       <main class="flex-grow-1 p-5">
         <div class="container">
           <div class="top-bar mb-4">
-            <button class="go-back" @click="goBack">
+            <AppButton class="go-back" @click="goBack">
               <i class="bi bi-arrow-left"></i> Back to Dashboard
-            </button>
+            </AppButton>
           </div>
 
           <h2 class="mb-4 text-success fw-bold">Confirmed Appointments</h2>
@@ -130,7 +131,11 @@ onMounted(async () => {
 
           <div v-if="error" class="alert alert-danger mb-4">{{ error }}</div>
 
-          <div v-if="isLoading" class="d-flex justify-content-center align-items-center" style="height: 200px;">
+          <div
+              v-if="isLoading"
+              class="d-flex justify-content-center align-items-center"
+              style="height: 200px;"
+          >
             <div class="text-center">
               <div class="spinner-border text-success mb-3" style="width:3rem; height:3rem;" role="status"></div>
               <p class="fs-5">Loading appointments...</p>
@@ -156,13 +161,10 @@ onMounted(async () => {
                   <AppointmentCard :appointment="appt" :show-actions="false" />
                 </div>
                 <div class="card-footer bg-transparent border-0 text-center py-3">
-                  <button
-                      class="btn btn-success w-100"
-                      @click="openNotesModal(appt.id)"
-                  >
+                  <AppButton class="btn btn-success w-100" @click="openNotesModal(appt.id)">
                     <i class="bi bi-check2-circle me-1"></i>
                     Mark Done
-                  </button>
+                  </AppButton>
                 </div>
               </div>
             </div>
@@ -182,8 +184,12 @@ onMounted(async () => {
             rows="5"
         ></textarea>
         <div class="d-flex justify-content-end gap-2">
-          <button class="btn btn-secondary" @click="showModal = false">Cancel</button>
-          <button class="btn btn-success" @click="submitNotes">Submit & Complete</button>
+          <AppButton class="btn btn-secondary" @click="showModal = false">
+            Cancel
+          </AppButton>
+          <AppButton class="btn btn-success" @click="submitNotes">
+            Submit & Complete
+          </AppButton>
         </div>
       </div>
     </div>
@@ -198,6 +204,7 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css';

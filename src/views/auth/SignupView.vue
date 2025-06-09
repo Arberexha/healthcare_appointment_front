@@ -2,6 +2,9 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -35,8 +38,6 @@ const handleSignup = async () => {
 }
 </script>
 
-
-
 <template>
   <div class="container-fluid min-vh-100 d-flex p-0">
     <!-- Left: Signup Form -->
@@ -51,49 +52,101 @@ const handleSignup = async () => {
         <!-- Form Inputs -->
         <div class="row g-2 mb-3">
           <div class="col-md-6">
-            <input v-model="user.name" class="form-control rounded-pill" placeholder="First Name" />
+            <AppInput
+                id="first-name"
+                v-model="user.name"
+                placeholder="First Name"
+                :class="'rounded-pill'"
+                label=""
+            />
           </div>
           <div class="col-md-6">
-            <input v-model="user.surname" class="form-control rounded-pill" placeholder="Last Name" />
+            <AppInput
+                id="last-name"
+                v-model="user.surname"
+                placeholder="Last Name"
+                :class="'rounded-pill'"
+                label=""
+            />
           </div>
         </div>
 
         <!-- Age & Gender -->
         <div class="row g-2 mb-3">
           <div class="col-md-6">
-            <input v-model="user.age" class="form-control rounded-pill" type="number" placeholder="Age" />
+            <AppInput
+                id="age"
+                v-model="user.age"
+                type="number"
+                placeholder="Age"
+                :class="'rounded-pill'"
+                label=""
+            />
           </div>
           <div class="col-md-6">
-            <select v-model="user.gender" class="form-control rounded-pill">
-              <option disabled value="">Select Gender</option>
-              <option value="M">Male</option>
-              <option value="F">Female</option>
-              <option value="O">Other</option>
-            </select>
+            <AppSelect
+                id="gender"
+                v-model="user.gender"
+                :options="[
+                { value: 'M', label: 'Male' },
+                { value: 'F', label: 'Female' },
+                { value: 'O', label: 'Other' }
+              ]"
+                :defaultOption="{ value: '', label: 'Select Gender' }"
+                :class="'rounded-pill'"
+                label=""
+            />
           </div>
         </div>
 
         <!-- Phone Number -->
         <div class="mb-3">
-          <input v-model="user.phoneNumber" class="form-control rounded-pill" type="text" placeholder="Phone Number" />
+          <AppInput
+              id="phone"
+              v-model="user.phoneNumber"
+              type="text"
+              placeholder="Phone Number"
+              :class="'rounded-pill'"
+              label=""
+          />
         </div>
 
         <!-- Email -->
         <div class="mb-3">
-          <input v-model="user.email" class="form-control rounded-pill" type="email" placeholder="Email" />
+          <AppInput
+              id="email"
+              v-model="user.email"
+              type="email"
+              placeholder="Email"
+              :class="'rounded-pill'"
+              label=""
+          />
         </div>
 
         <!-- Passwords -->
         <div class="mb-3">
-          <input v-model="user.password" class="form-control rounded-pill" type="password" placeholder="Password" />
+          <AppInput
+              id="password"
+              v-model="user.password"
+              type="password"
+              placeholder="Password"
+              :class="'rounded-pill'"
+              label=""
+          />
         </div>
 
         <div class="mb-3">
-          <input v-model="user.confirmPassword" class="form-control rounded-pill" type="password" placeholder="Confirm Password" />
+          <AppInput
+              id="confirm-password"
+              v-model="user.confirmPassword"
+              type="password"
+              placeholder="Confirm Password"
+              :class="'rounded-pill'"
+              label=""
+          />
         </div>
 
-
-        <button class="btn btn-success w-100 fw-semibold rounded-pill" @click="handleSignup">Register</button>
+        <AppButton class="btn btn-success w-100 fw-semibold rounded-pill" @click="handleSignup">Register</AppButton>
 
         <p v-if="errorMessage" class="text-danger text-center mt-3">{{ errorMessage }}</p>
 
@@ -121,6 +174,7 @@ const handleSignup = async () => {
     </div>
   </div>
 </template>
+
 
 
 <style scoped>

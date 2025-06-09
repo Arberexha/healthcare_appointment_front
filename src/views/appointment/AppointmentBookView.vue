@@ -6,6 +6,8 @@ import ClinicService from '@/services/clinicService.js'
 import AppointmentService from '@/services/appointmentService.js'
 import { useAppToast } from '@/composables/useAppToast.js'
 import { useAuthStore } from '@/stores/auth'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
 
 const route = useRoute()
 const router = useRouter()
@@ -77,7 +79,7 @@ const handleSubmit = async () => {
 
 <template>
   <div class="container py-5" style="max-width: 600px;">
-    <button class="btn btn-outline-success mb-4" @click="$router.back()">← Back</button>
+    <AppButton class="btn btn-outline-success mb-4" @click="$router.back()">← Back</AppButton>
 
     <div v-if="error" class="alert alert-danger">{{ error }}</div>
 
@@ -86,7 +88,10 @@ const handleSubmit = async () => {
       <p>Loading...</p>
     </div>
 
-    <div v-else class="card p-4 shadow border-0 rounded-4 animate__animated animate__fadeInUp">
+    <div
+        v-else
+        class="card p-4 shadow border-0 rounded-4 animate__animated animate__fadeInUp"
+    >
       <h4 class="mb-4 text-success text-center">
         Book Appointment with Dr. {{ doctor.fullName || doctor.user?.fullName }}
       </h4>
@@ -97,39 +102,38 @@ const handleSubmit = async () => {
 
       <form @submit.prevent="handleSubmit">
         <div class="mb-3">
-          <label for="appointmentDate" class="form-label">Select Date</label>
-          <input
-              type="date"
+          <AppInput
               id="appointmentDate"
-              class="form-control"
+              type="date"
+              label="Select Date"
               v-model="appointmentDate"
               :min="new Date().toISOString().split('T')[0]"
-              required
+              class="form-control"
           />
         </div>
 
         <div class="mb-3">
-          <label for="appointmentTime" class="form-label">Select Time</label>
-          <input
-              type="time"
+          <AppInput
               id="appointmentTime"
-              class="form-control"
+              type="time"
+              label="Select Time"
               v-model="appointmentTime"
-              required
+              class="form-control"
           />
         </div>
 
-        <button
+        <AppButton
             type="submit"
             class="btn btn-success w-100"
-            :disabled="isLoading"
+            :isLoading="isLoading"
         >
-          {{ isLoading ? 'Booking...' : 'Book Appointment' }}
-        </button>
+          Book Appointment
+        </AppButton>
       </form>
     </div>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

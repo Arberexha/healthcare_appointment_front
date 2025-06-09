@@ -8,6 +8,7 @@ import AppointmentService from '@/services/appointmentService.js'
 import { useAuthStore } from '@/stores/auth'
 import AppointmentCard from '@/components/ui/AppointmentCard.vue'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue";
 
 const showSidebar = ref(true)
 const toggleSidebar = () => (showSidebar.value = !showSidebar.value)
@@ -86,9 +87,9 @@ onMounted(async () => {
         <div class="container">
           <!-- Back Button -->
           <div class="top-bar mb-4">
-            <button class="go-back" @click="goBack">
+            <AppButton class="go-back" @click="goBack">
               <i class="bi bi-arrow-left"></i> Back to Dashboard
-            </button>
+            </AppButton>
           </div>
 
           <h2 class="mb-4 text-danger fw-bold">Cancelled Appointments</h2>

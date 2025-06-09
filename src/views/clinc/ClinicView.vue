@@ -4,6 +4,7 @@ import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide, onMounted } from 'vue'
 import ClinicService from '@/services/clinicService.js'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue";
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -72,9 +73,9 @@ onMounted(fetchClinics)
               <i class="bi bi-telephone-fill icon"></i>
               {{ clinic.phoneNumber || 'No phone number' }}
             </p>
-            <button class="btn btn-outline-success mt-3" @click="viewDoctors(clinic.id)">
+            <AppButton class="btn btn-outline-success mt-3" @click="viewDoctors(clinic.id)">
               View Doctors
-            </button>
+            </AppButton>
           </div>
         </div>
       </main>

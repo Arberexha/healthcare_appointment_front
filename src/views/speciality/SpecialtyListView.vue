@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import SpecialtyService from '@/services/specialityService.js'
 import { useRouter } from 'vue-router'
+import AppButton from "@/components/ui/AppButton.vue";
 
 const router = useRouter()
 const specialties = ref([])
@@ -54,9 +55,9 @@ onMounted(fetchSpecialties)
 <template>
   <div class="view-container">
     <div class="top-bar">
-      <button class="go-back" @click="goBack">
+      <AppButton class="go-back" @click="goBack">
         <i class="bi bi-arrow-left"></i> Back
-      </button>
+      </AppButton>
     </div>
 
     <h2 class="view-title animate__animated animate__fadeInDown">📚 Medical Specialties</h2>
@@ -82,12 +83,12 @@ onMounted(fetchSpecialties)
           <h3 class="doctor-name">{{ specialty.name }}</h3>
         </div>
         <div class="card-actions">
-          <button class="action-btn update" @click="handleUpdate(specialty.id)">
+          <AppButton class="action-btn update" @click="handleUpdate(specialty.id)">
             <i class="bi bi-pencil-square"></i>
-          </button>
-          <button class="action-btn delete" @click="openDeleteModal(specialty)">
+          </AppButton>
+          <AppButton class="action-btn delete" @click="openDeleteModal(specialty)">
             <i class="bi bi-trash-fill"></i>
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
@@ -101,8 +102,8 @@ onMounted(fetchSpecialties)
             <strong>{{ selectedSpecialty?.name }}</strong>?
           </p>
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <button class="btn btn-sm cancel-btn" @click="showModal = false">Cancel</button>
-            <button class="btn btn-sm confirm-btn" @click="confirmDelete">Yes, Delete</button>
+            <AppButton class="btn btn-sm cancel-btn" @click="showModal = false">Cancel</AppButton>
+            <AppButton class="btn btn-sm confirm-btn" @click="confirmDelete">Yes, Delete</AppButton>
           </div>
         </div>
       </div>

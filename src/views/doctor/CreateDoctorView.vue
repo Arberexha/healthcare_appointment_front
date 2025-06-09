@@ -6,6 +6,9 @@ import ClinicService from '@/services/clinicService.js'
 import SpecialtyService from '@/services/specialityService.js'
 import { useAuthStore } from '@/stores/auth'
 import { useAppToast } from '@/composables/useAppToast'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
 
 const isLoading = ref(false)
 const router = useRouter()
@@ -96,56 +99,77 @@ const cancel = () => {
       <div v-if="successMessage" class="alert alert-success" role="alert">{{ successMessage }}</div>
 
       <div class="mb-3">
-        <label class="form-label">Full Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" v-model.trim="formData.fullName" required />
+        <AppInput
+            id="full-name"
+            label="Full Name *"
+            type="text"
+            placeholder="Enter full name"
+            v-model.trim="formData.fullName"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Email <span class="text-danger">*</span></label>
-        <input type="email" class="form-control" v-model.trim="formData.email" required />
+        <AppInput
+            id="email"
+            label="Email *"
+            type="email"
+            placeholder="Enter email"
+            v-model.trim="formData.email"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Password <span class="text-danger">*</span></label>
-        <input type="password" class="form-control" v-model="formData.password" required />
+        <AppInput
+            id="password"
+            label="Password *"
+            type="password"
+            placeholder="Enter password"
+            v-model="formData.password"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Phone Number</label>
-        <input type="tel" class="form-control" v-model.trim="formData.phoneNumber" placeholder="+383 44 123 456" />
+        <AppInput
+            id="phone"
+            label="Phone Number"
+            type="tel"
+            placeholder="Ex: +383 44 123 456"
+            v-model.trim="formData.phoneNumber"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" for="clinic">Clinic <span class="text-danger">*</span></label>
-        <select id="clinic" class="form-select" v-model="formData.clinicId" required>
-          <option disabled value="">Select a clinic</option>
-          <option v-for="clinic in clinics" :key="clinic.id" :value="clinic.id">
-            {{ clinic.name }}
-          </option>
-        </select>
+        <AppSelect
+            id="clinic"
+            label="Clinic *"
+            v-model="formData.clinicId"
+            :options="clinics.map(c => ({ value: c.id, label: c.name }))"
+            :default-option="{ value: '', label: 'Select a clinic' }"
+        />
       </div>
 
       <div class="mb-3">
-        <label class="form-label">Specialty <span class="text-danger">*</span></label>
-        <select class="form-select" v-model="formData.specialtyId" required>
-          <option disabled value="">Select a specialty</option>
-          <option v-for="spec in specialties" :key="spec.id" :value="spec.id">
-            {{ spec.name }}
-          </option>
-        </select>
+        <AppSelect
+            id="specialty"
+            label="Specialty *"
+            v-model="formData.specialtyId"
+            :options="specialties.map(s => ({ value: s.id, label: s.name }))"
+            :default-option="{ value: '', label: 'Select a specialty' }"
+        />
       </div>
 
       <div class="text-end mt-4">
-        <button type="submit" class="btn btn-success" :disabled="isLoading">
-          {{ isLoading ? 'Registering...' : 'Register Doctor' }}
-        </button>
-        <button type="button" class="btn btn-outline-secondary ms-2" @click="cancel">
+        <AppButton class="btn btn-success" :isLoading="isLoading" type="submit">
+          Create Doctor
+        </AppButton>
+        <AppButton class="btn btn-outline-secondary ms-2" @click="cancel">
           Cancel
-        </button>
+        </AppButton>
       </div>
     </form>
   </div>
 </template>
+
 
 
 <style scoped>

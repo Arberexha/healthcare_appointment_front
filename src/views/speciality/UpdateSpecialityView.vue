@@ -3,6 +3,8 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SpecialtyService from '@/services/specialityService.js'
 import { useAppToast } from '@/composables/useAppToast'
+import AppButton from "@/components/ui/AppButton.vue";
+import AppInput from "@/components/ui/AppInput.vue";
 
 const router = useRouter()
 const route = useRoute()
@@ -58,26 +60,25 @@ const handleSubmit = async () => {
     <h2 class="text-success mb-4 text-center">🧠 Update Specialty</h2>
     <form @submit.prevent="handleSubmit" class="card p-4 shadow border-0 rounded-4" novalidate>
       <div class="mb-3">
-        <label class="form-label" for="name">Specialty Name <span class="text-danger">*</span></label>
-        <input
-            id="name"
+        <AppInput
+            id="specialtyName"
+            label="Specialty Name"
             type="text"
-            class="form-control"
-            v-model.trim="formData.name"
             placeholder="Ex: Cardiology, Neurology, Pediatrics"
-            required
+            v-model.trim="formData.name"
         />
       </div>
 
       <div class="text-end mt-4">
-        <button type="submit" class="btn btn-success" :disabled="isLoading">
-          {{ isLoading ? 'Updating...' : 'Update Specialty' }}
-        </button>
+        <AppButton type="submit" class="btn btn-success" :isLoading="isLoading">
+          Update Specialty
+        </AppButton>
         <router-link to="/specialty/list" class="btn btn-outline-secondary ms-2">Cancel</router-link>
       </div>
     </form>
   </div>
 </template>
+
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

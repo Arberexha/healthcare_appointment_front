@@ -1,5 +1,5 @@
 import CreateDoctorView from '@/views/doctor/CreateDoctorView.vue'
-import DoctorListAdminView from "@/views/doctor/DoctorListAdminView.vue";
+import DoctorListView from "@/views/doctor/DoctorListView.vue";
 import UpdateClinicView from "@/views/clinc/UpdateClinicView.vue";
 import UpdateDoctorView from "@/views/doctor/UpdateDoctorView.vue";
 import DoctorDashboard from "@/views/doctor/DoctorDashboard.vue";
@@ -18,7 +18,7 @@ export default [
     {
         path: '/doctor/list',
         name: 'doctor-list-admin',
-        component: DoctorListAdminView,
+        component: DoctorListView,
         meta: {
             requiresAuth: true,
             requiresAdmin: true
