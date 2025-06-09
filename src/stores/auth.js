@@ -23,20 +23,16 @@ export const useAuthStore = defineStore('auth', {
                 this.user = { email: credentials.email }
                 localStorage.setItem('token', this.token)
             } catch (error) {
-                throw error.response?.data?.message || 'Login failed'
+                throw error.response?.data?.errors || error.response?.data?.message || 'Login failed'
             }
         },
 
         async signUp(data) {
             try {
                 await client.post('/auth/register', data)
-                // 👇 Auto-login after successful signup
-                await this.logIn({
-                    email: data.email,
-                    password: data.password
-                })
+                await this.logIn({ email: data.email, password: data.password })
             } catch (error) {
-                throw error.response?.data?.message || 'Signup failed'
+                throw error.response?.data?.errors || error.response?.data?.message || 'Signup failed'
             }
         },
 

@@ -2,9 +2,9 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import AppButton from "@/components/ui/AppButton.vue";
-import AppInput from "@/components/ui/AppInput.vue";
-import AppSelect from "@/components/ui/AppSelect.vue";
+import AppInput from '@/components/ui/AppInput.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import AppButton from '@/components/ui/AppButton.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -21,21 +21,43 @@ const user = reactive({
 })
 
 const errorMessage = ref('')
+const fieldErrors = ref({})
 
 const handleSignup = async () => {
+  errorMessage.value = ''
+  fieldErrors.value = {}
+
+  // Client-side validation
+  if (!user.password || user.password.length < 8 ) {
+    fieldErrors.value.password = 'Password must be at least 6 characters'
+  }
+
   if (user.password !== user.confirmPassword) {
-    errorMessage.value = 'Passwords do not match.'
+    fieldErrors.value.confirmPassword = 'Passwords do not match'
+  }
+
+  if (!user.email || !user.email.includes('@')) {
+    fieldErrors.value.email = 'A valid email is required'
+  }
+
+  if (!user.name) {
+    fieldErrors.value.name = 'First name is required'
+  }
+
+  // Stop if any errors
+  if (Object.keys(fieldErrors.value).length > 0) {
     return
   }
 
   try {
-    errorMessage.value = ''
     await auth.signUp(user)
     router.push('/')
   } catch (err) {
-    errorMessage.value = err
+    if (typeof err === 'object') fieldErrors.value = err
+    else errorMessage.value = err
   }
 }
+
 </script>
 
 <template>
@@ -56,8 +78,9 @@ const handleSignup = async () => {
                 id="first-name"
                 v-model="user.name"
                 placeholder="First Name"
-                :class="'rounded-pill'"
-                label=""
+                :isValid="!fieldErrors.name"
+                :invalidFeedback="fieldErrors.name"
+                class="rounded-pill"
             />
           </div>
           <div class="col-md-6">
@@ -65,8 +88,7 @@ const handleSignup = async () => {
                 id="last-name"
                 v-model="user.surname"
                 placeholder="Last Name"
-                :class="'rounded-pill'"
-                label=""
+                class="rounded-pill"
             />
           </div>
         </div>
@@ -79,8 +101,7 @@ const handleSignup = async () => {
                 v-model="user.age"
                 type="number"
                 placeholder="Age"
-                :class="'rounded-pill'"
-                label=""
+                class="rounded-pill"
             />
           </div>
           <div class="col-md-6">
@@ -93,8 +114,7 @@ const handleSignup = async () => {
                 { value: 'O', label: 'Other' }
               ]"
                 :defaultOption="{ value: '', label: 'Select Gender' }"
-                :class="'rounded-pill'"
-                label=""
+                class="rounded-pill"
             />
           </div>
         </div>
@@ -106,8 +126,9 @@ const handleSignup = async () => {
               v-model="user.phoneNumber"
               type="text"
               placeholder="Phone Number"
-              :class="'rounded-pill'"
-              label=""
+              :isValid="!fieldErrors.phoneNumber"
+              :invalidFeedback="fieldErrors.phoneNumber"
+              class="rounded-pill"
           />
         </div>
 
@@ -118,8 +139,9 @@ const handleSignup = async () => {
               v-model="user.email"
               type="email"
               placeholder="Email"
-              :class="'rounded-pill'"
-              label=""
+              :isValid="!fieldErrors.email"
+              :invalidFeedback="fieldErrors.email"
+              class="rounded-pill"
           />
         </div>
 
@@ -130,8 +152,9 @@ const handleSignup = async () => {
               v-model="user.password"
               type="password"
               placeholder="Password"
-              :class="'rounded-pill'"
-              label=""
+              :isValid="!fieldErrors.password"
+              :invalidFeedback="fieldErrors.password"
+              class="rounded-pill"
           />
         </div>
 
@@ -141,8 +164,9 @@ const handleSignup = async () => {
               v-model="user.confirmPassword"
               type="password"
               placeholder="Confirm Password"
-              :class="'rounded-pill'"
-              label=""
+              :isValid="!fieldErrors.confirmPassword"
+              :invalidFeedback="fieldErrors.confirmPassword"
+              class="rounded-pill"
           />
         </div>
 
@@ -167,15 +191,11 @@ const handleSignup = async () => {
 
       <div class="glass-box text-white p-4 rounded text-center z-2" style="max-width: 400px;">
         <h2 class="fw-bold mb-2">We Care About You 💚</h2>
-        <p class="mb-0">
-          Join the platform that helps you stay in control of your appointments and your health 🩺
-        </p>
+        <p class="mb-0">Join the platform that helps you stay in control of your appointments and your health 🩺</p>
       </div>
     </div>
   </div>
 </template>
-
-
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';

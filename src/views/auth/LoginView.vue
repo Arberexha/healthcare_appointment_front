@@ -2,8 +2,8 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import AppButton from "@/components/ui/AppButton.vue";
-import AppInput from "@/components/ui/AppInput.vue";
+import AppButton from '@/components/ui/AppButton.vue'
+import AppInput from '@/components/ui/AppInput.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -12,30 +12,26 @@ const user = reactive({
   email: '',
   password: ''
 })
+
 const errorMessage = ref('')
+const fieldErrors = ref({})
 
 const handleLogin = async () => {
+  errorMessage.value = ''
+  fieldErrors.value = {}
+
   try {
-    errorMessage.value = ''
     await auth.logIn(user)
-
     const role = auth.loggedInUser?.role
-
-    if (role === 'ADMIN') {
-      router.push({ name: 'admin' })
-    } else if (role === 'DOCTOR') {
-      router.push({ name: 'doctor-dashboard' })
-    } else if (role === 'RECEPTIONIST') {
-      router.push({ name: 'receptionist-dashboard' })
-    } else {
-      router.push({ name: 'home' })
-    }
-
+    if (role === 'ADMIN') router.push({ name: 'admin' })
+    else if (role === 'DOCTOR') router.push({ name: 'doctor-dashboard' })
+    else if (role === 'RECEPTIONIST') router.push({ name: 'receptionist-dashboard' })
+    else router.push({ name: 'home' })
   } catch (err) {
-    errorMessage.value = err
+    if (typeof err === 'object') fieldErrors.value = err
+    else errorMessage.value = err
   }
 }
-
 </script>
 
 <template>
@@ -49,27 +45,25 @@ const handleLogin = async () => {
 
         <h3 class="text-success fw-bold mb-4">Login to Your Account</h3>
 
-        <div class="mb-3">
-          <AppInput
-              id="login-email"
-              v-model="user.email"
-              type="email"
-              placeholder="Email"
-              :class="'rounded-pill'"
-              label=""
-          />
-        </div>
+        <AppInput
+            id="email"
+            v-model="user.email"
+            type="email"
+            placeholder="Email"
+            :isValid="!fieldErrors.email"
+            :invalidFeedback="fieldErrors.email"
+            class="rounded-pill"
+        />
 
-        <div class="mb-3">
-          <AppInput
-              id="login-password"
-              v-model="user.password"
-              type="password"
-              placeholder="Password"
-              :class="'rounded-pill'"
-              label=""
-          />
-        </div>
+        <AppInput
+            id="password"
+            v-model="user.password"
+            type="password"
+            placeholder="Password"
+            :isValid="!fieldErrors.password"
+            :invalidFeedback="fieldErrors.password"
+            class="rounded-pill"
+        />
 
         <AppButton @click="handleLogin" class="btn btn-success w-100 fw-semibold rounded-pill mb-3">
           Login
@@ -99,15 +93,11 @@ const handleLogin = async () => {
 
       <div class="glass-box text-white p-4 rounded text-center z-2" style="max-width: 400px;">
         <h2 class="fw-bold mb-2">Your Health Is Your Wealth 🩺</h2>
-        <p class="mb-0">
-          Book, manage, and track your appointments with ease.<br />
-          Stay healthy, stay in control 💚
-        </p>
+        <p class="mb-0">Book, manage, and track your appointments with ease.<br />Stay healthy, stay in control 💚</p>
       </div>
     </div>
   </div>
 </template>
-
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css';
@@ -148,8 +138,7 @@ input:focus {
   border-radius: 50%;
   opacity: 0.2;
   background: rgba(255, 255, 255, 0.3);
-  animation: floatBubble 12s infinite ease-in-out alternate,
-  rotateBubble 20s infinite linear;
+  animation: floatBubble 12s infinite ease-in-out alternate, rotateBubble 20s infinite linear;
 }
 
 .bubble1 {
