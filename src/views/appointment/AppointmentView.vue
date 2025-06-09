@@ -6,12 +6,11 @@ import AppointmentService from '@/services/appointmentService.js'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppToast } from '@/composables/useAppToast.js'
-import AppButton from "@/components/ui/AppButton.vue";
+import AppButton from '@/components/ui/AppButton.vue'
+import ReviewModal from '@/components/ui/ReviewModal.vue'
 
 const showSidebar = ref(true)
-const toggleSidebar = () => {
-  showSidebar.value = !showSidebar.value
-}
+const toggleSidebar = () => showSidebar.value = !showSidebar.value
 provide('toggleSidebar', toggleSidebar)
 
 const router = useRouter()
@@ -25,11 +24,20 @@ const error = ref('')
 const showCancelModal = ref(false)
 const selectedAppointment = ref(null)
 
+const showReviewModal = ref(false)
+const reviewAppointmentId = ref(null)
+
+const openReviewModal = (id) => {
+  reviewAppointmentId.value = id
+  showReviewModal.value = true
+}
+
 const fetchAppointments = async () => {
   if (!authStore.loggedInUser?.id) {
     error.value = 'User not logged in.'
     return
   }
+
   isLoading.value = true
   error.value = ''
   try {
@@ -79,13 +87,9 @@ const formatDate = (isoString) => {
   return new Date(isoString).toLocaleString(undefined, options)
 }
 
-const goToBooking = () => {
-  router.push('/appointment/book')
-}
+const goToBooking = () => router.push('/appointment/book')
 
-onMounted(() => {
-  fetchAppointments()
-})
+onMounted(() => fetchAppointments())
 </script>
 
 <template>
@@ -141,6 +145,7 @@ onMounted(() => {
                 >
                   Status: {{ appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1) }}
                 </p>
+
                 <AppButton
                     v-if="appointment.status !== 'cancelled' && appointment.status !== 'done'"
                     class="btn btn-outline-danger btn-sm"
@@ -148,6 +153,7 @@ onMounted(() => {
                 >
                   Cancel
                 </AppButton>
+
                 <AppButton
                     v-if="appointment.status === 'done' && appointment.notes"
                     class="btn btn-outline-success btn-sm"
@@ -156,6 +162,14 @@ onMounted(() => {
                   <i class="bi bi-chat-left-text"></i> Doctor's Note
                 </AppButton>
               </div>
+
+              <AppButton
+                  v-if="appointment.status === 'done' && !appointment.hasReview"
+                  class="btn btn-outline-primary btn-sm mt-2"
+                  @click="openReviewModal(appointment.id)"
+              >
+                Leave a Review
+              </AppButton>
 
               <div
                   v-if="appointment.status === 'done' && appointment.notes && appointment.showNote"
@@ -191,12 +205,22 @@ onMounted(() => {
               </div>
             </div>
           </transition>
+
+          <!-- Review Modal -->
+          <ReviewModal
+              v-if="showReviewModal"
+              :appointment-id="reviewAppointmentId"
+              @close="showReviewModal = false"
+              @submitted="() => {
+              showReviewModal = false
+              fetchAppointments()
+            }"
+          />
         </div>
       </main>
     </div>
   </div>
 </template>
-
 
 <style scoped>
 @import 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css';
