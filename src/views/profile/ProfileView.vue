@@ -4,6 +4,7 @@ import Sidebar from '@/components/ui/Sidebar.vue'
 import { ref, provide, onMounted } from 'vue'
 import axios from '@/helpers/client.js'
 import { useAuthStore } from '@/stores/auth'
+import {useRouter} from "vue-router";
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -11,7 +12,14 @@ const toggleSidebar = () => {
 }
 provide('toggleSidebar', toggleSidebar)
 
+
+
 const user = ref(null)
+const router = useRouter()
+const handleForgetPassword = () => {
+  // Handle password reset logic here
+  router.push('/auth/reset-password')
+}
 
 onMounted(async () => {
   try {
@@ -65,6 +73,13 @@ onMounted(async () => {
               <small class="text-muted"><i class="bi bi-gender-ambiguous me-1"></i>Gender</small>
               <div class="fw-semibold text-dark text-capitalize">{{ user.gender }}</div>
             </div>
+            <!-- Add this at the end of the profile-card div -->
+            <div class="mt-4 text-center">
+              <button @click="handleForgetPassword" class="btn btn-outline-warning fw-semibold">
+                🔑 Change Password?
+              </button>
+            </div>
+
           </div>
         </div>
 

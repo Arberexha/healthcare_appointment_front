@@ -87,16 +87,18 @@ const router = createRouter({
 })
 
 // Global route guard
+
+
 router.beforeEach((to, from) => {
     const authStore = useAuthStore()
     const user = authStore.loggedInUser
 
+    // If route has role restrictions and user doesn't match
     if (to.meta.roles && (!user || !to.meta.roles.includes(user.role))) {
-        return {
-            name: 'access-denied'
-        }
+        return { name: 'access-denied' }
     }
 
+    // If route requires auth but user is not logged in
     if (to.meta.requiresAuth && !authStore.isLoggedIn) {
         return {
             name: 'login',
@@ -104,11 +106,17 @@ router.beforeEach((to, from) => {
         }
     }
 
-    if (!to.meta.requiresAuth && authStore.isLoggedIn) {
-        return {
-            name: 'home'
-        }
+    // Allow these public routes even if the user is logged in
+    const allowWhenLoggedIn = ['forgot-password', 'reset-password']
+
+    // Redirect logged-in users away from other public routes
+    if (!to.meta.requiresAuth && authStore.isLoggedIn && !allowWhenLoggedIn.includes(to.name)) {
+        return { name: 'home' }
     }
+
+    // Default: allow navigation
+    return true
 })
+
 
 export default router

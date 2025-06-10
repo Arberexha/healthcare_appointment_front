@@ -83,16 +83,18 @@ const handleForgotPassword = () => {
             style="position: absolute; right: 0; top: 100%; z-index: 1050;"
         >
           <li>
-            <button class="dropdown-item fw-semibold" @click="handleForgotPassword">
-              🔑 Forgot Password?
-            </button>
+            <router-link class="dropdown-item fw-semibold" to="/profile">
+              🙍‍♂️ Profile
+            </router-link>
           </li>
+
           <li>
             <button class="dropdown-item text-danger fw-semibold" @click="handleLogout">
               🔓 Log Out
             </button>
           </li>
         </ul>
+
       </div>
     </div>
   </nav>
