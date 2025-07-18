@@ -96,6 +96,7 @@ onMounted(() => {
       <Sidebar v-if="showSidebar" />
 
       <main class="flex-grow-1 p-4">
+
         <div class="container">
           <!-- Hero Section -->
           <div class="text-center mb-5 animate__animated animate__fadeInDown animate__slow">
