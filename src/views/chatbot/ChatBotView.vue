@@ -146,6 +146,9 @@ async function handleUserMessage(message) {
       conversationState.selectedClinic = conversationState.clinics[index]
 
       const allDoctors = await DoctorService.getAllDoctors()
+      console.log('Selected clinic:', conversationState.selectedClinic)
+      console.log('All doctors:', allDoctors)
+
       let filteredDoctors = allDoctors
 
       if (allDoctors.length > 0 && allDoctors[0].clinicIds) {
@@ -155,21 +158,20 @@ async function handleUserMessage(message) {
       }
 
       if (filteredDoctors.length === 0) {
-        filteredDoctors = allDoctors
+        await addBotMessage(`No doctors found for this clinic. Please select a different clinic.`)
+        // Stay on chooseClinic step to allow re-selection
+        conversationState.step = 'chooseClinic'
+        return
       }
 
-      if (filteredDoctors.length === 0) {
-        await addBotMessage(`No doctors found for this clinic. Please select a different clinic.`)
-      } else {
-        conversationState.doctors = filteredDoctors
-        conversationState.step = 'chooseDoctor'
-        const docList = conversationState.doctors
-            .map((d, i) => `${i + 1}. ${d.fullName}`)
-            .join('\n')
-        await addBotMessage(
-            `Selected clinic: ${conversationState.selectedClinic.name}.\nPlease select a doctor by typing the number:\n${docList}`
-        )
-      }
+      conversationState.doctors = filteredDoctors
+      conversationState.step = 'chooseDoctor'
+      const docList = filteredDoctors
+          .map((d, i) => `${i + 1}. ${d.fullName}`)
+          .join('\n')
+      await addBotMessage(
+          `Selected clinic: ${conversationState.selectedClinic.name}.\nPlease select a doctor by typing the number:\n${docList}`
+      )
     }
   } else if (conversationState.step === 'chooseDoctor') {
     const index = parseInt(trimmedMsg) - 1
@@ -501,71 +503,60 @@ function sendMessage() {
   padding: 10px 12px;
 }
 
-.typing-indicator .dot {
-  height: 8px;
+.dot {
   width: 8px;
-  margin: 0 4px;
+  height: 8px;
   background-color: #2c7a7b;
   border-radius: 50%;
-  display: inline-block;
+  margin: 0 3px;
   animation: blink 1.4s infinite both;
 }
 
-.typing-indicator .dot:nth-child(1) {
-  animation-delay: 0s;
-}
-.typing-indicator .dot:nth-child(2) {
+.dot:nth-child(2) {
   animation-delay: 0.2s;
 }
-.typing-indicator .dot:nth-child(3) {
+
+.dot:nth-child(3) {
   animation-delay: 0.4s;
 }
 
 @keyframes blink {
-  0%,
-  80%,
-  100% {
-    opacity: 0.3;
+  0%, 80%, 100% {
+    opacity: 0;
   }
   40% {
     opacity: 1;
   }
 }
 
-/* Input */
+/* Input box */
+input[type='text'],
+input[type='search'],
+textarea,
 input {
   border: none;
   border-top: 1px solid #e2e8f0;
-  padding: 14px 16px;
-  font-size: 15px;
-  outline: none;
-  border-radius: 0 0 16px 16px;
-  font-family: inherit;
-  background: #fefefe;
-  caret-color: #2f855a;
+  padding: 12px 16px;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  outline-offset: 2px;
 }
 
-/* Transition for chat open/close */
-.slide-fade-enter-active {
-  transition: all 0.4s ease;
+input::placeholder {
+  color: #a0aec0;
 }
-.slide-fade-leave-active {
+
+/* Transition for open/close */
+.slide-fade-enter-active {
   transition: all 0.3s ease;
 }
-.slide-fade-enter-from {
-  opacity: 0;
-  transform: translateY(20px);
+.slide-fade-leave-active {
+  transition: all 0.2s ease;
 }
-.slide-fade-enter-to {
-  opacity: 1;
-  transform: translateY(0);
-}
-.slide-fade-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-}
+.slide-fade-enter-from,
 .slide-fade-leave-to {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(10px);
 }
 </style>
