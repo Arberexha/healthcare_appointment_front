@@ -7,6 +7,7 @@ import ClinicService from "@/services/clinicService.js"
 import { useRouter } from "vue-router"
 import AppointmentService from "@/services/appointmentService.js";
 import { useAuthStore } from '@/stores/auth'
+import ChatBotView from "@/views/chatbot/ChatBotView.vue";  // <-- import chatbot
 
 const showSidebar = ref(true)
 const toggleSidebar = () => {
@@ -52,7 +53,6 @@ const fetchPatientAppointments = async () => {
   }
 }
 
-
 const stats = computed(() => [
   {
     title: 'Appointments This Week',
@@ -96,7 +96,6 @@ onMounted(() => {
       <Sidebar v-if="showSidebar" />
 
       <main class="flex-grow-1 p-4">
-
         <div class="container">
           <!-- Hero Section -->
           <div class="text-center mb-5 animate__animated animate__fadeInDown animate__slow">
@@ -162,6 +161,9 @@ onMounted(() => {
     <footer class="text-center py-3 mt-auto bg-white border-top text-muted small">
       &copy; 2025 CareConnect. All rights reserved.
     </footer>
+
+    <!-- Add chatbot here -->
+    <ChatBotView/>
   </div>
 </template>
 

@@ -39,6 +39,11 @@ const getDoctorByUserId = async (userId) => {
     return response.data
 }
 
+const getAvailableSlots = async (doctorId) => {
+    const response = await axios.get(`/doctors/${doctorId}/available-slots`)
+    return response.data
+}
+
 export default {
     getAllDoctors,
     deleteDoctor,
